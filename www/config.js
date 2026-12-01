@@ -1,1 +1,1 @@
-window.SPICE_CONFIG = { SHEET_URL: "" };  // paste your Google Apps Script /exec URL between the quotes
+window.SPICE_CONFIG = { SHEET_URL: "https://script.google.com/macros/s/AKfycbw1bqQ7eEphPYFOUrV4OkJmAGvxIhowQsV2MGy73YvmeSqO53b-OJ52Ssmlb7EUdmLC2Q/exec" };  // paste your Google Apps Script /exec URL between the quotes
