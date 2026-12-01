@@ -249,6 +249,7 @@
   .prayer-row span:last-child { font-variant-numeric:tabular-nums; }
   .prayer-foot { font-size:10px; color:var(--muted); text-align:center; margin-top:6px; }
   .btn-refresh { background:none; border:1px solid var(--border); border-radius:6px; font-size:11px; padding:2px 8px; color:var(--muted); cursor:pointer; }
+  .toast { position:fixed; left:12px; right:12px; bottom:70px; background:#111827; color:#fff; padding:10px 12px; border-radius:10px; font-size:13px; text-align:center; z-index:9999; display:none; }
 </style>
 </head>
 <body>
@@ -397,22 +398,18 @@
 </div>
 
 <!-- Google Sheet & Auto-Update Settings Modal -->
+<div id="toast" class="toast"></div>
 <div id="settingsModal" class="modal">
   <div class="modal-content">
     <div class="modal-header">
-      <h2>Google Sheet & App Sync</h2>
+      <h2>Settings & Sync</h2>
       <button class="close-btn" onclick="closeSettingsModal()">&times;</button>
     </div>
-    <div id="sheetAdminBox">
     <div class="form-group">
-      <label>Google Apps Script Web App URL (For Google Sheet Save/Load)</label>
-      <input type="url" id="googleSheetUrl" placeholder="https://script.google.com/macros/s/.../exec">
+      <button type="button" class="btn-sm btn-renew" style="width:100%; padding:10px;" onclick="loadFromSheet(true); closeSettingsModal();">🔄 Refresh from Google Sheet</button>
+      <div style="font-size:11px; color:#6b7280; margin-top:6px;">All data is stored in Google Sheet. Nothing is kept on this phone.</div>
     </div>
-    <div style="display:flex; gap:8px; margin-bottom:12px;">
-      <button type="button" class="btn-sm btn-wa" onclick="saveSheetSettings()">💾 Save URL</button>
-      <button type="button" class="btn-sm btn-renew" onclick="syncPushToSheet()">⬆️ Push to Sheet</button>
-      <button type="button" class="btn-sm btn-edit" onclick="syncPullFromSheet()">⬇️ Load from Sheet</button>
-    </div>
+    <div id="sheetAdminBox">
     <div class="form-group" style="margin-bottom:8px;">
       <label>Prayer time adjust (minutes, to match mosque timetable)</label>
       <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
@@ -456,10 +453,14 @@
   </footer>
 </div>
 
+<script src="config.js"></script>
 <script>
   const APP_VERSION = '1.0';
-  const GOOGLE_SHEET_DEFAULT_URL = ''; // Paste your Google Apps Script Web App URL here once deployed
-  let clients = JSON.parse(localStorage.getItem('spice_ship_clients') || '[]');
+  const SHEET_URL = ((window.SPICE_CONFIG && window.SPICE_CONFIG.SHEET_URL) || '').trim();
+  let clients = [];
+  let homeData = null;
+  let loadState = SHEET_URL ? 'loading' : 'noconfig';
+  let lastLoad = 0;
   let currentTab = 'home';
   let currentPhotoData = '';
   let activeMediaStream = null;
@@ -487,7 +488,7 @@
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('loginError').style.display = 'none';
       applyRole();
-      autoPullIfEmpty();
+      startSession();
     } else {
       document.getElementById('loginError').style.display = 'block';
     }
@@ -503,11 +504,8 @@
   }
 
 
-  async function autoPullIfEmpty() {
-    try { if (getSheetUrl() && clients.length === 0) await syncPullFromSheet(); } catch (e) {}
-  }
   applyRole();
-  if (sessionStorage.getItem('spice_ship_logged_in') === 'true') autoPullIfEmpty();
+  const loggedInNow = () => sessionStorage.getItem('spice_ship_logged_in') === 'true';
 
   // Android hardware back button: close open popups first, then minimise app
   (function () {
@@ -522,79 +520,42 @@
     });
   })();
 
-  function getSheetUrl() {
-    return localStorage.getItem('spice_ship_sheet_url') || GOOGLE_SHEET_DEFAULT_URL;
+  // ================= GOOGLE SHEET DATA LAYER (nothing stored on phone) =================
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg; t.style.display = 'block';
+    clearTimeout(showToast._t); showToast._t = setTimeout(() => { t.style.display = 'none'; }, 3500);
   }
-
+  async function sheetCall(method, params, body) {
+    if (!SHEET_URL) throw new Error('Sheet link not set');
+    let url = SHEET_URL;
+    const opt = { method };
+    if (method === 'GET') url += (url.includes('?') ? '&' : '?') + new URLSearchParams(Object.assign({ _t: Date.now() }, params)).toString();
+    else { opt.headers = { 'Content-Type': 'text/plain;charset=utf-8' }; opt.body = JSON.stringify(body); }
+    const res = await fetch(url, opt);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const j = await res.json();
+    if (!j || !j.ok) throw new Error((j && j.error) || 'Sheet error');
+    return j;
+  }
+  async function loadFromSheet(showLoading) {
+    if (!SHEET_URL) { loadState = 'noconfig'; render(); return; }
+    if (showLoading) { loadState = 'loading'; render(); }
+    try {
+      const [c, hm] = await Promise.all([sheetCall('GET', { action: 'clients' }), sheetCall('GET', { action: 'home' })]);
+      clients = c.clients || []; homeData = hm.home || null; loadState = 'ok'; lastLoad = Date.now();
+    } catch (err) {
+      if (loadState !== 'ok') loadState = 'error'; else showToast('⚠️ Could not refresh from Google Sheet');
+    }
+    render();
+  }
+  function startSession() { loadFromSheet(true); }
   function openSettingsModal() {
-    document.getElementById('googleSheetUrl').value = getSheetUrl();
-    document.getElementById('syncStatusMsg').innerText = getSheetUrl()
-      ? 'Connected to Google Sheet URL.'
-      : 'No Google Sheet URL configured yet. Data saves locally on phone.';
+    document.getElementById('syncStatusMsg').innerText = loadState === 'ok' ? 'Connected to Google Sheet.' : 'Not connected to Google Sheet.';
     loadOffsetsToForm();
     document.getElementById('settingsModal').classList.add('open');
   }
-
-  function closeSettingsModal() {
-    document.getElementById('settingsModal').classList.remove('open');
-  }
-
-  function saveSheetSettings() {
-    const url = document.getElementById('googleSheetUrl').value.trim();
-    localStorage.setItem('spice_ship_sheet_url', url);
-    document.getElementById('syncStatusMsg').innerText = 'Google Sheet URL saved! Auto-sync enabled.';
-  }
-
-  async function syncPushToSheet(silent = false) {
-    const url = getSheetUrl();
-    if (!url) {
-      if (!silent) document.getElementById('syncStatusMsg').innerText = 'Please enter a Google Apps Script URL first.';
-      return;
-    }
-    if (!silent) document.getElementById('syncStatusMsg').innerText = 'Syncing data to Google Sheet...';
-    try {
-      const cleanRecords = clients.map(({ photo, ...rest }) => rest);
-      const pr = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'syncAll', restaurant: 'Spice Ship', clients: cleanRecords })
-      });
-      if (!pr.ok) throw new Error('HTTP ' + pr.status);
-      if (!silent) document.getElementById('syncStatusMsg').innerText = '✅ Synced to Google Sheet!';
-    } catch (err) {
-      if (!silent) document.getElementById('syncStatusMsg').innerText = '⚠️ Sync failed. Check internet or URL.';
-    }
-  }
-
-  async function syncPullFromSheet() {
-    const url = getSheetUrl();
-    if (!url) {
-      document.getElementById('syncStatusMsg').innerText = 'Please enter a Google Apps Script URL first.';
-      return;
-    }
-    document.getElementById('syncStatusMsg').innerText = 'Loading data from Google Sheet...';
-    try {
-      const res = await fetch(url + '?action=getAll');
-      const data = await res.json();
-      if (Array.isArray(data.clients)) {
-        const photoMap = {};
-        clients.forEach(c => { if (c.photo) photoMap[c.id] = c.photo; });
-        clients = data.clients.map(c => ({ ...c, photo: photoMap[c.id] || '' }));
-        localStorage.setItem('spice_ship_clients', JSON.stringify(clients));
-        render();
-        document.getElementById('syncStatusMsg').innerText = `✅ Loaded ${clients.length} clients from Google Sheet!`;
-      }
-    } catch (err) {
-      document.getElementById('syncStatusMsg').innerText = '⚠️ Could not load from Sheet. Verify Web App permissions.';
-    }
-  }
-
-  function saveToStorage() {
-    localStorage.setItem('spice_ship_clients', JSON.stringify(clients));
-    if (getSheetUrl()) {
-      syncPushToSheet(true);
-    }
-  }
+  function closeSettingsModal() { document.getElementById('settingsModal').classList.remove('open'); }
 
   function parseLocalDate(dateStr) {
     if (!dateStr) return new Date();
@@ -765,7 +726,7 @@
     document.getElementById('clientModal').classList.remove('open');
   }
 
-  function saveClient(e) {
+  async function saveClient(e) {
     e.preventDefault();
     const id = document.getElementById('clientId').value || Date.now().toString();
     const existing = clients.find(x => x.id === id);
@@ -784,26 +745,31 @@
       status: document.getElementById('status').value,
       photo: currentPhotoData || (existing ? existing.photo : '')
     };
-
-    if (existing) {
-      const idx = clients.findIndex(x => x.id === id);
-      clients[idx] = clientObj;
-    } else {
-      clients.unshift(clientObj);
-    }
-    saveToStorage();
-    closeModal();
-    render();
-  }
-
-  function deleteClient() {
-    if (!isAdmin()) { alert('Only admin can delete clients.'); return; }
-    const id = document.getElementById('clientId').value;
-    if (confirm('Delete this client permanently?')) {
-      clients = clients.filter(x => x.id !== id);
-      saveToStorage();
+    const btn = document.querySelector('#clientForm .btn-save');
+    btn.disabled = true; btn.innerText = 'Saving to Google Sheet…';
+    try {
+      await sheetCall('POST', null, { action: 'upsert', client: clientObj });
+      if (existing) clients[clients.findIndex(x => x.id === id)] = clientObj; else clients.unshift(clientObj);
       closeModal();
       render();
+    } catch (err) {
+      alert('Could not save to Google Sheet. Check internet and try again.');
+    } finally {
+      btn.disabled = false; btn.innerText = 'Save Client Details';
+    }
+  }
+
+  async function deleteClient() {
+    if (!isAdmin()) { alert('Only admin can delete clients.'); return; }
+    const id = document.getElementById('clientId').value;
+    if (!confirm('Delete this client permanently?')) return;
+    try {
+      await sheetCall('POST', null, { action: 'delete', id });
+      clients = clients.filter(x => x.id !== id);
+      closeModal();
+      render();
+    } catch (err) {
+      alert('Could not delete from Google Sheet. Check internet and try again.');
     }
   }
 
@@ -901,6 +867,11 @@ Thank you!`;
       badgeEl.style.display = 'none';
     }
 
+    if (loadState !== 'ok') {
+      const msgs = { loading: '⏳ Loading data from Google Sheet…', error: '⚠️ Cannot reach Google Sheet. Check internet and try again.', noconfig: '⚙️ Google Sheet link is not set in this app build (config.js).' };
+      container.innerHTML = `<div class="home-box"><div class="ayat-msg">${msgs[loadState]}</div>${loadState === 'error' ? '<button class="btn-save" onclick="loadFromSheet(true)">Retry</button>' : ''}</div>`;
+      return;
+    }
     if (currentTab === 'home') { renderHome(container); return; }
 
     if (currentTab === 'pnl') {
@@ -1005,9 +976,6 @@ Thank you!`;
   }
 
   // ================= HOME TAB =================
-  const YASIN_URL = 'https://www.irfan-ul-quran.com/urdu/Surah-Yasin-with-urdu-translation/';
-  const YASIN_TOTAL = 83;
-  const OFFSET_KEY = 'spice_prayer_offsets';
   const PRAYERS = [['Fajr','Fajr'],['Sunrise','Sunrise'],['Dhuhr','Dhuhr'],['Asr','Asr'],['Maghrib','Maghrib'],['Isha','Isha']];
 
   function pad2(n) { return String(n).padStart(2, '0'); }
@@ -1027,113 +995,48 @@ Thank you!`;
         <div class="stat-chip"><strong>${renew}</strong><span>Renew due</span></div>
         <div class="stat-chip"><strong>${bal.toFixed(0)}</strong><span>Balance AED</span></div>
       </div>
-      <div class="home-box" id="ayatBox"><h3>📖 Today's Ayat</h3><div class="ayat-msg">Loading…</div></div>
-      <div class="home-box" id="prayerBox"><h3>🕌 Prayer Times · Ajman <button class="btn-refresh" onclick="refreshPrayer(true)">⟳</button></h3><div class="ayat-msg">Loading…</div></div>`;
-    loadAyat();
-    loadPrayer();
+      <div class="home-box" id="prayerBox"><h3>🕌 Prayer Times · Ajman <button class="btn-refresh" onclick="loadFromSheet(false)">⟳</button></h3><div class="ayat-msg">Loading…</div></div>
+      <div class="home-box" id="ayatBox"><h3>📖 Today's Ayat</h3><div class="ayat-msg">Loading…</div></div>`;
+    drawPrayer();
+    drawAyat();
+    
   }
 
-  // ---- Ayat (3 per day, Surah Yaseen, Irfan-ul-Quran) ----
-  function todaysAyatNumbers() {
-    const d = new Date();
-    const dayNum = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
-    const start = (dayNum * 3) % YASIN_TOTAL;
-    return [0, 1, 2].map(i => ((start + i) % YASIN_TOTAL) + 1);
-  }
-  function parseYasinHtml(html) {
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const out = {};
-    doc.querySelectorAll('a[href]').forEach(a => {
-      const m = (a.getAttribute('href') || '').match(/Surah-Yasin-with-urdu-translation\/(\d+)\/?$/);
-      if (!m) return;
-      const n = parseInt(m[1], 10);
-      if (out[n]) return;
-      const t = a.textContent.replace(/\s+/g, ' ').trim();
-      const cut = t.indexOf('\uFD3F');
-      const endMark = t.indexOf('\uFD3E');
-      if (cut < 0 || endMark < 0 || endMark < cut) return;
-      const arabic = t.substring(0, cut).trim();
-      const rest = t.substring(endMark + 1);
-      const re = new RegExp('(?:^|\\s)' + n + '\\.\\s(.*?)\\s' + n + '\\.\\s');
-      const um = rest.match(re);
-      if (!um) return;
-      let urdu = um[1].trim().replace(/o$/, '۔');
-      if (arabic && urdu) out[n] = { ar: arabic, ur: urdu };
-    });
-    return out;
-  }
-  function readYasinCache() { try { return JSON.parse(localStorage.getItem('spice_yasin_cache') || '{}'); } catch (e) { return {}; } }
-  async function loadAyat() {
-    const nums = todaysAyatNumbers();
-    let cache = readYasinCache();
-    if (!nums.every(n => cache[n])) {
-      try {
-        const res = await fetch(YASIN_URL);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const parsed = parseYasinHtml(await res.text());
-        if (Object.keys(parsed).length) {
-          cache = Object.assign(cache, parsed);
-          try { localStorage.setItem('spice_yasin_cache', JSON.stringify(cache)); } catch (e) {}
-        }
-      } catch (e) { /* handled below */ }
-    }
+  // ---- Ayat: 3 per day, chosen and stored by the Google Sheet script ----
+  function drawAyat() {
     const box = document.getElementById('ayatBox');
     if (!box) return;
-    if (!nums.every(n => cache[n])) {
-      box.innerHTML = '<h3>📖 Today\'s Ayat</h3><div class="ayat-msg">Connect to the internet once to load today\'s ayat.</div>';
-      return;
-    }
-    const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    box.innerHTML = '<h3>📖 Today\'s Ayat</h3>' + nums.map(n =>
-      `<div class="ayat-item"><div class="ayat-ar">${esc(cache[n].ar)} \uFD3F${toUrduDigits(n)}\uFD3E</div><div class="ayat-ur">${esc(cache[n].ur)}</div></div>`
-    ).join('') + `<div class="ayat-ref">سورہ يٰس، 36 : ${toUrduDigits(nums[0])}–${toUrduDigits(nums[2])} &nbsp;|&nbsp; عرفان القرآن</div>`;
+    const ay = homeData && homeData.ayat;
+    if (!ay || !ay.length) { box.innerHTML = '<h3>📖 Today\'s Ayat</h3><div class="ayat-msg">Today\'s ayat is not available yet. Tap Refresh in Settings.</div>'; return; }
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    box.innerHTML = '<h3>📖 Today\'s Ayat</h3>' + ay.map(a =>
+      `<div class="ayat-item"><div class="ayat-ar">${esc(a.ar)} \uFD3F${toUrduDigits(a.n)}\uFD3E</div><div class="ayat-ur">${esc(a.ur)}</div></div>`
+    ).join('') + `<div class="ayat-ref">سورہ يٰس، 36 : ${toUrduDigits(ay[0].n)}–${toUrduDigits(ay[ay.length - 1].n)} &nbsp;|&nbsp; عرفان القرآن</div>`;
   }
 
-  // ---- Prayer times (Ajman) ----
-  function getOffsets() { try { return JSON.parse(localStorage.getItem(OFFSET_KEY) || '{}'); } catch (e) { return {}; } }
+  // ---- Prayer times (Ajman): stored in Google Sheet, source Khaleej Times ----
   function loadOffsetsToForm() {
-    const o = getOffsets();
+    const o = (homeData && homeData.offsets) || {};
     PRAYERS.forEach(([k]) => { const el = document.getElementById('off_' + k); if (el) el.value = o[k] || ''; });
   }
-  function savePrayerOffsets() {
+  async function savePrayerOffsets() {
     if (!isAdmin()) return;
     const o = {};
     PRAYERS.forEach(([k]) => { o[k] = parseInt(document.getElementById('off_' + k).value, 10) || 0; });
-    localStorage.setItem(OFFSET_KEY, JSON.stringify(o));
-    document.getElementById('syncStatusMsg').innerText = '✅ Prayer time adjustment saved.';
-    loadPrayer();
+    try {
+      await sheetCall('POST', null, { action: 'saveOffsets', offsets: o });
+      if (homeData) homeData.offsets = o;
+      document.getElementById('syncStatusMsg').innerText = '✅ Prayer time adjustment saved to Google Sheet.';
+      drawPrayer();
+    } catch (e) { document.getElementById('syncStatusMsg').innerText = '⚠️ Could not save. Check internet.'; }
   }
-  function prayerKey(y, m) { return 'spice_prayer_' + y + '_' + m; }
-  async function fetchPrayerMonth(y, m) {
-    const url = 'https://api.aladhan.com/v1/calendarByCity/' + y + '/' + m + '?city=Ajman&country=AE&method=16';
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const j = await res.json();
-    if (!j || !Array.isArray(j.data) || !j.data.length) throw new Error('bad data');
-    const days = {};
-    j.data.forEach(d => {
-      const day = parseInt(d.date.gregorian.day, 10);
-      const t = {};
-      PRAYERS.forEach(([k]) => { t[k] = String(d.timings[k]).substring(0, 5); });
-      days[day] = t;
-    });
-    localStorage.setItem(prayerKey(y, m), JSON.stringify(days));
-    return days;
-  }
-  function readPrayerMonth(y, m) { try { return JSON.parse(localStorage.getItem(prayerKey(y, m)) || 'null'); } catch (e) { return null; } }
-  async function ensurePrayerMonth(y, m, force) {
-    let data = readPrayerMonth(y, m);
-    if (!data || force) { try { data = await fetchPrayerMonth(y, m); } catch (e) { if (!data) data = null; } }
-    return data;
-  }
-  function timingsFor(date) {
-    const data = readPrayerMonth(date.getFullYear(), date.getMonth() + 1);
-    if (!data || !data[date.getDate()]) return null;
-    const off = getOffsets();
+  function timesToDates(day, row) {
+    if (!row) return null;
+    const off = (homeData && homeData.offsets) || {};
     const out = {};
     PRAYERS.forEach(([k]) => {
-      const [hh, mm] = data[date.getDate()][k].split(':').map(Number);
-      out[k] = new Date(date.getFullYear(), date.getMonth(), date.getDate(), hh, mm + (off[k] || 0), 0);
+      const [hh, mm] = String(row[k]).split(':').map(Number);
+      out[k] = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hh, mm + (off[k] || 0), 0);
     });
     return out;
   }
@@ -1141,32 +1044,21 @@ Thank you!`;
     let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
     return h + ':' + pad2(d.getMinutes()) + ' ' + ap;
   }
-  async function loadPrayer(force) {
-    const now = new Date();
-    await ensurePrayerMonth(now.getFullYear(), now.getMonth() + 1, force);
-    // pre-load next month near month end so it never runs out
-    if (now.getDate() >= 24) {
-      const nx = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-      ensurePrayerMonth(nx.getFullYear(), nx.getMonth() + 1, false);
-    }
-    drawPrayer();
-  }
-  function refreshPrayer(force) {
-    loadPrayer(!!force);
-  }
+  function localISO(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
   function drawPrayer() {
     const box = document.getElementById('prayerBox');
     if (!box) return;
     const now = new Date();
-    const t = timingsFor(now);
-    const head = '<h3>🕌 Prayer Times · Ajman <button class="btn-refresh" onclick="refreshPrayer(true)">⟳</button></h3>';
-    if (!t) { box.innerHTML = head + '<div class="ayat-msg">Connect to the internet once to load prayer times.</div>'; return; }
-    // next prayer (skip Sunrise as a "prayer")
+    const head = '<h3>🕌 Prayer Times · Ajman <button class="btn-refresh" onclick="loadFromSheet(false)">⟳</button></h3>';
+    const pr = homeData && homeData.prayer;
+    if (homeData && homeData.date !== localISO(now) && Date.now() - lastLoad > 60000) { loadFromSheet(false); }
+    const t = pr && timesToDates(now, pr.today);
+    if (!t) { box.innerHTML = head + '<div class="ayat-msg">Prayer times are not available yet. Tap ⟳ to refresh.</div>'; return; }
     const order = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
     let next = order.find(k => t[k] > now), nextTime = next ? t[next] : null, nextLabel = next;
     if (!next) {
       const tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-      const tt = timingsFor(tom);
+      const tt = timesToDates(tom, pr.tomorrow);
       nextLabel = 'Fajr (tomorrow)'; nextTime = tt ? tt.Fajr : null;
     }
     let currentKey = null;
@@ -1179,12 +1071,18 @@ Thank you!`;
     box.innerHTML = head +
       `<div class="prayer-next"><b>Next: ${nextLabel}${nextTime ? ' · ' + fmt12(nextTime) : ''}</b><div>${cd}</div></div>` +
       PRAYERS.map(([k, label]) => `<div class="prayer-row ${k === currentKey ? 'now' : ''}"><span>${label}</span><span>${fmt12(t[k])}</span></div>`).join('') +
-      '<div class="prayer-foot">UAE calculation method · auto-updates daily · works offline</div>';
+      `<div class="prayer-foot">Source: ${pr.source || 'Khaleej Times'} (Ajman) · updated daily in Google Sheet</div>`;
   }
   setInterval(function () { if (currentTab === 'home') drawPrayer(); }, 30000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && currentTab === 'home') { render(); } });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && loggedInNow() && Date.now() - lastLoad > 20000) loadFromSheet(false);
+  });
+  setInterval(function () {
+    if (!document.hidden && loggedInNow() && Date.now() - lastLoad > 120000) loadFromSheet(false);
+  }, 30000);
 
   render();
+  if (loggedInNow()) startSession();
 </script>
 </body>
 </html>
