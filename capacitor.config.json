@@ -3,6 +3,11 @@
   "appName": "Spice Ship Mess",
   "webDir": "www",
   "backgroundColor": "#b91c1c",
+  "server": {
+    "url": "https://haseebmeerza.github.io/spceshipmess/",
+    "cleartext": false,
+    "errorPath": "offline.html"
+  },
   "plugins": {
     "CapacitorHttp": { "enabled": true }
   },
