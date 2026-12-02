@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#b91c1c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,7 +20,7 @@
     --border: #e5e7eb;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding-bottom: 108px; padding-top: 54px; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 122px; padding-top: 54px; }
   
   /* Login Screen */
   #loginScreen {
@@ -68,7 +68,8 @@
   }
   header h1 { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   header span { font-size: 10.5px; opacity: 0.92; font-weight: 400; }
-  .header-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  .header-actions { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
+  @media (max-width: 430px) { header h1 span { display: none; } }
   .btn-sync {
     background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.4);
     padding: 5px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -207,20 +208,21 @@
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000;
     background: #fff; border-top: 1px solid var(--border);
   }
-  nav { display: flex; height: 58px; gap: 3px; padding: 4px 3px 0; background: #fff; }
+  .bottom-wrapper { background: #1f2937; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  nav { display: flex; height: 60px; gap: 2px; padding: 0; background: #1f2937; }
   nav button {
-    flex: 1; border: none; border-radius: 10px 10px 0 0; font-size: 11px; font-weight: 700;
-    color: var(--c); background: var(--bgc);
+    flex: 1; border: none; border-radius: 0; font-size: 11px; font-weight: 800;
+    color: #ffffff; background: var(--c); opacity: 0.8;
     display: flex; flex-direction: column; align-items: center;
     justify-content: center; gap: 2px; cursor: pointer; position: relative;
   }
-  nav button > span:first-child { font-size: 20px; line-height: 1; }
-  nav button.active { background: var(--c); color: #fff; box-shadow: inset 0 3px 0 rgba(255,255,255,0.5); }
-  #tab-home { --c: #b91c1c; --bgc: #fee2e2; }
-  #tab-current { --c: #15803d; --bgc: #dcfce7; }
-  #tab-renew { --c: #c2410c; --bgc: #ffedd5; }
-  #tab-all { --c: #1d4ed8; --bgc: #dbeafe; }
-  #tab-pnl { --c: #7e22ce; --bgc: #f3e8ff; }
+  nav button > span:first-child { font-size: 21px; line-height: 1; }
+  nav button.active { opacity: 1; box-shadow: inset 0 -4px 0 #facc15; filter: brightness(1.1); }
+  #tab-home { --c: #dc2626; }
+  #tab-current { --c: #16a34a; }
+  #tab-renew { --c: #ea580c; }
+  #tab-all { --c: #2563eb; }
+  #tab-pnl { --c: #9333ea; }
   .nav-badge {
     position: absolute; top: 3px; right: 14%; background: #dc2626;
     color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 10px; border: 1.5px solid #fff;
@@ -288,8 +290,10 @@
     <h1>Spice Ship <span>• Al Rashidia 1, Ajman</span></h1>
   </div>
   <div class="header-actions">
-    <button class="btn-sync" onclick="openSettingsModal()" title="Google Sheet & App Settings">⚙️ Sync</button>
-    <button class="btn-add" onclick="openModal()">+ New Client</button>
+    <button class="btn-sync" onclick="loadFromSheet(true)" title="Sync from Google Sheet">🔄 Sync</button>
+    <button class="btn-sync" id="btnSettings" style="display:none;" onclick="openSettingsModal()" title="Settings">⚙️</button>
+    <button class="btn-add" onclick="openModal()">+ New</button>
+    <button class="btn-sync" onclick="logoutApp()" title="Logout">Logout</button>
   </div>
 </header>
 
@@ -437,7 +441,6 @@
     <div id="syncStatusMsg" style="font-size:12px; color:#374151; margin-bottom:10px;"></div>
     <hr style="border:none; border-top:1px solid #e5e7eb; margin:12px 0;">
     </div>
-    <button type="button" class="btn-sm btn-edit" style="width:100%; padding:10px;" onclick="logoutApp()">🔒 Logout App</button>
   </div>
 </div>
 
@@ -483,16 +486,18 @@
   let activeMediaStream = null;
 
   // Check Session Login
-  if (sessionStorage.getItem('spice_ship_logged_in') === 'true') {
+  if (localStorage.getItem('spice_ship_logged_in') === 'true') {
     document.getElementById('loginScreen').style.display = 'none';
   }
 
   const ACCOUNTS = { 'spiceship': { pass: 'spiceship', role: 'user' }, 'spiceahip': { pass: 'spiceship', role: 'user' }, 'admin': { pass: 'haseeb', role: 'admin' } };
-  function isAdmin() { return sessionStorage.getItem('spice_ship_role') === 'admin'; }
+  function isAdmin() { return localStorage.getItem('spice_ship_role') === 'admin'; }
   function applyRole() {
     const adm = isAdmin();
     const box = document.getElementById('sheetAdminBox');
     if (box) box.style.display = adm ? 'block' : 'none';
+    const sb = document.getElementById('btnSettings');
+    if (sb) sb.style.display = adm ? 'inline-block' : 'none';
   }
   function handleLogin(e) {
     e.preventDefault();
@@ -500,8 +505,10 @@
     const p = document.getElementById('loginPass').value.trim().toLowerCase();
     const acc = ACCOUNTS[u];
     if (acc && acc.pass === p) {
-      sessionStorage.setItem('spice_ship_logged_in', 'true');
-      sessionStorage.setItem('spice_ship_role', acc.role);
+      localStorage.setItem('spice_ship_logged_in', 'true');
+      localStorage.setItem('spice_ship_role', acc.role);
+      localStorage.setItem('spice_ship_user', u);
+      localStorage.setItem('spice_ship_pass', p);
       document.getElementById('loginScreen').style.display = 'none';
       document.getElementById('loginError').style.display = 'none';
       applyRole();
@@ -512,8 +519,7 @@
   }
 
   function logoutApp() {
-    sessionStorage.removeItem('spice_ship_logged_in');
-    sessionStorage.removeItem('spice_ship_role');
+    ['spice_ship_logged_in', 'spice_ship_role', 'spice_ship_user', 'spice_ship_pass'].forEach(k => localStorage.removeItem(k));
     closeSettingsModal();
     document.getElementById('loginUser').value = '';
     document.getElementById('loginPass').value = '';
@@ -522,7 +528,7 @@
 
 
   applyRole();
-  const loggedInNow = () => sessionStorage.getItem('spice_ship_logged_in') === 'true';
+  const loggedInNow = () => localStorage.getItem('spice_ship_logged_in') === 'true';
 
   // Android hardware back button: close open popups first, then minimise app
   (function () {
