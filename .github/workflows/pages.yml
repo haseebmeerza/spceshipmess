@@ -1,0 +1,46 @@
+name: Deploy web app (live updates)
+
+# Every time www/ changes on main, the web app is published to GitHub Pages.
+# The installed APK opens this page, so changes appear inside the app without reinstalling.
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'www/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set Google Sheet link (optional secret SHEET_URL)
+        run: |
+          if [ -n "$SHEET_URL" ]; then
+            echo "window.SPICE_CONFIG = { SHEET_URL: \"$SHEET_URL\" };" > www/config.js
+          fi
+        env:
+          SHEET_URL: ${{ secrets.SHEET_URL }}
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
