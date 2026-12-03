@@ -7,6 +7,7 @@ on:
     branches: [ main, master ]
     paths:
       - 'www/**'
+      - 'resources/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -35,6 +36,14 @@ jobs:
           fi
         env:
           SHEET_URL: ${{ secrets.SHEET_URL }}
+
+      - name: Restaurant logo + UI patch (login, header, one-screen Home)
+        run: |
+          pip install pillow
+          python3 -c "from PIL import Image; im=Image.open('resources/icon.png').convert('RGB'); im.thumbnail((320,320)); im.save('www/logo.png', optimize=True)"
+          sed -i "s|const LOGO_SRC = '[^']*';|const LOGO_SRC = 'logo.png';|" www/index.html
+          sed -i 's|</head>|<style>.login-logo,.header-logo{object-fit:contain!important;border-radius:8px!important;background:#fff}.login-logo{width:150px!important;height:96px!important}.header-logo{width:48px!important;height:32px!important}</style></head>|' www/index.html
+          sed -i 's|</body>|<script src="ui-patch.js"></script></body>|' www/index.html
 
       - uses: actions/configure-pages@v5
 
