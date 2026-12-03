@@ -1,9 +1,17 @@
 name: Build Android APK
 
+# The app loads the live web page, so web-only changes do not need a new APK.
 on:
   push:
     branches: [ main, master ]
+    paths-ignore:
+      - 'www/**'
+      - 'apps-script/**'
+      - 'README.md'
   workflow_dispatch:
+
+permissions:
+  contents: write   # needed to publish the APK as a GitHub Release
 
 jobs:
   build:
