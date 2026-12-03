@@ -1,22 +1,25 @@
-# Spice Ship Mess Control - Android App
+# Spice Ship Mess Control
 
-Native Android app (Capacitor) built from the Spice Ship web app. Data saves on the phone and syncs to Google Sheet.
+Android app (Capacitor) for Spice Ship Restaurant, Al Rashidia 1, Ajman. The app opens the live web page (GitHub Pages), and **all data lives in the Google Sheet** - nothing is stored on the phone except the saved login.
 
-## Get the APK (3 steps)
-1. Create a **private** GitHub repo and upload everything in this folder (keep the `.github` folder).
-2. Open the repo > **Actions** tab. The "Build Android APK" job starts by itself (about 5-8 minutes).
-3. Download `SpiceShip-Mess-Control.apk` from the run's **Artifacts**, or from the repo's **Releases** page.
+## Folders
+- `www/` - the web app (`index.html`, `ui-patch.js`, `config.js` with the Google Sheet /exec link, `offline.html`)
+- `apps-script/Code.gs` - Google Sheet backend (paste into Extensions > Apps Script, then Deploy > Manage deployments > New version)
+- `scripts/prepare-android.py`, `resources/icon.png`, `keystore/` - used by the APK build
+- `.github/workflows/` - `pages.yml` publishes `www/` live; `build-apk.yml` builds the signed APK
 
-Every later push builds a new APK with a higher version number, signed with the same key, so it installs over the old one.
+## Get the APK
+Repo > Actions > *Build Android APK* > Run workflow. Download `SpiceShip-Mess-Control.apk` from the run Artifacts or the Releases page. Web-only changes (`www/`) go live through Pages and do not need a new APK.
 
 ## Google Sheet
-1. New Google Sheet > Extensions > Apps Script > paste `apps-script/Code.gs`.
-2. Deploy > New deployment > Web app > Execute as: Me, Access: Anyone > copy the `/exec` URL.
-3. In the app, log in as admin > Sync > paste URL > Save URL.
-
-## Logins
-Set in `www/index.html` (ACCOUNTS block). Admin sees Sheet settings and can delete clients.
+1. Sheet > Extensions > Apps Script > paste `apps-script/Code.gs` > Save.
+2. Run `setup` once and allow permissions.
+3. Deploy > New deployment > Web app > Execute as: Me, Access: Anyone.
+4. Put the `/exec` link in `www/config.js`.
 
 ## Home tab
-- Daily ayat: 3 ayat of Surah Yaseen (Arabic + Urdu, Irfan-ul-Quran), changes every day, reference shown small at the bottom. Loaded from the website once, then saved on the phone.
-- Prayer times for Ajman: UAE calculation method, saved on the phone for the whole month so it works offline and refreshes by itself. Admin can adjust each prayer by +/- minutes (Sync screen) to match the mosque/Awqaf timetable.
+- One ayah of Surah Yaseen per day (Arabic + Urdu), starting from verse 1 and moving to the next verse every day.
+- Upcoming prayer (Ajman) shown under the ayah; full times come from the Google Sheet (Khaleej Times, calculated fallback). Admin can adjust minutes per prayer.
+
+## Logins
+Set in the `ACCOUNTS` block of `www/index.html`. Admin sees Settings and can delete clients.
