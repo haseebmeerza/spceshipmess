@@ -1,19 +1,28 @@
-/* Spice Ship - UI update: visible bottom buttons + one-screen Home (no scroll).
+/* Spice Ship - UI update: visible bottom buttons, one-screen Home (no scroll),
+   smaller prettier ayah, full app info footer.
    Loaded after the main script (injected by .github/workflows/pages.yml). */
 (function () {
   var css = [
+    /* bottom buttons: darker colours, full opacity, bigger bold white text with shadow */
     'nav button{opacity:1!important;font-size:12.5px!important;font-weight:800!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.75);letter-spacing:.2px;filter:brightness(.8)!important}',
     'nav button.active{filter:none!important;box-shadow:inset 0 -5px 0 #facc15!important}',
     '#tab-home{--c:#b91c1c}#tab-current{--c:#15803d}#tab-renew{--c:#c2410c}#tab-all{--c:#1d4ed8}#tab-pnl{--c:#7e22ce}',
     '.btn-sync{background:rgba(0,0,0,.28)!important;color:#fff!important;font-weight:700!important;border-color:rgba(255,255,255,.55)!important}',
+    /* footer: full app info, two lines, never cut */
+    'footer{padding:5px 8px!important;line-height:1.35!important}',
+    'footer span,.login-footer span{white-space:normal!important;text-align:left;font-size:11px!important;line-height:1.4}',
+    'footer span{color:#e5e7eb}',
+    '.login-footer{left:0;right:0;justify-content:center!important;padding:0 12px}',
+    '.login-footer a{color:#fde68a;text-decoration:none}',
+    /* Home: one screen, no scroll */
     'body.home-fit{overflow:hidden}',
     '.hf-wrap{display:flex;flex-direction:column;gap:10px;overflow:hidden}',
-    '.hf-ayat{flex:1;min-height:0;overflow:hidden;margin:0!important;display:flex;flex-direction:column}',
-    '.hf-ayat h3{flex-shrink:0}',
+    '.hf-ayat{flex:1;min-height:0;overflow:hidden;margin:0!important;display:flex;flex-direction:column;background:linear-gradient(180deg,#fffdf4,#ffffff)!important;border:1.5px solid #e9d8a6!important;border-radius:14px!important;padding:10px 14px!important}',
+    '.hf-ayat h3{flex-shrink:0;justify-content:center!important;font-size:12px!important;color:#7f1d1d!important;margin-bottom:4px!important;letter-spacing:.3px}',
     '.hf-ayat .hf-ayat-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}',
-    '.hf-ayat .ayat-ar{font-size:calc(21px*var(--k,1));line-height:1.9}',
-    '.hf-ayat .ayat-ur{font-size:calc(15px*var(--k,1));line-height:2.1}',
-    '.hf-ayat .ayat-ref{flex-shrink:0}',
+    '.hf-ayat .ayat-ar{font-size:calc(17px*var(--k,1));line-height:2;text-align:center;color:#14532d}',
+    '.hf-ayat .ayat-ur{font-size:calc(13px*var(--k,1));line-height:2.1;text-align:center;color:#4b5563;border-top:1px dashed #e5d9a8;margin-top:6px;padding-top:6px}',
+    '.hf-ayat .ayat-ref{flex-shrink:0;color:#a16207!important;font-size:10.5px!important;margin-top:4px!important}',
     '.hf-next{flex-shrink:0;background:#fef2f2;border:2px solid #fecaca;border-radius:12px;padding:8px 10px;text-align:center}',
     '.hf-label{font-size:11px;color:#6b7280;font-weight:700}',
     '.hf-name{font-size:19px;font-weight:800;color:#b91c1c;margin-top:2px}',
@@ -25,6 +34,17 @@
   ].join('\n');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
+  function fixFooter() {
+    var v = (typeof APP_VERSION !== 'undefined') ? APP_VERSION : '1.0';
+    document.querySelectorAll('footer > span, .login-footer > span').forEach(function (s) {
+      s.innerHTML = 'Spice Ship Mess Control &nbsp;|&nbsp; App v' + v +
+        '<br>Dev: Haseeb Mirza &nbsp;<a href="tel:+971507256801">+971507256801</a>';
+    });
+  }
+  function fixPad() {
+    var bw = document.querySelector('.bottom-wrapper');
+    if (bw) document.body.style.paddingBottom = (bw.offsetHeight + 10) + 'px';
+  }
   function sizeHome() {
     var w = document.querySelector('.hf-wrap'); if (!w) return;
     var bw = document.querySelector('.bottom-wrapper');
@@ -32,14 +52,15 @@
   }
   function fitAyat() {
     var box = document.getElementById('ayatBox'); if (!box) return;
-    var k = 1.3; box.style.setProperty('--k', k);
-    while (box.scrollHeight > box.clientHeight + 1 && k > 0.4) { k -= 0.05; box.style.setProperty('--k', k.toFixed(2)); }
+    var k = 1; box.style.setProperty('--k', k);
+    while (box.scrollHeight > box.clientHeight + 1 && k > 0.55) { k -= 0.05; box.style.setProperty('--k', k.toFixed(2)); }
   }
 
   var origRender = window.render;
   window.render = function () {
     document.body.classList.toggle('home-fit', currentTab === 'home' && loadState === 'ok');
     origRender();
+    fixPad();
   };
 
   window.renderHome = function (container) {
@@ -77,11 +98,11 @@
     if (!t) { box.innerHTML = '<div class="hf-label">Prayer time not available yet</div><div class="hf-cd">Tap Sync to refresh</div>'; return; }
     var order = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
     var key = order.find(function (k) { return t[k] > now; });
-    var when = key ? t[key] : null, label = key, tomorrow = false;
+    var when = key ? t[key] : null, label = key;
     if (!key) {
       var tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
       var tt = timesToDates(tom, pr.tomorrow);
-      key = 'Fajr'; label = 'Fajr (tomorrow)'; when = tt ? tt.Fajr : null; tomorrow = true;
+      label = 'Fajr (tomorrow)'; when = tt ? tt.Fajr : null;
     }
     var cd = '';
     if (when) {
@@ -96,5 +117,6 @@
       '<div class="hf-cd">' + cd + '</div>';
   };
 
-  window.addEventListener('resize', function () { sizeHome(); fitAyat(); });
+  fixFooter(); fixPad();
+  window.addEventListener('resize', function () { fixPad(); sizeHome(); fitAyat(); });
 })();
