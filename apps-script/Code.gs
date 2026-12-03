@@ -8,7 +8,7 @@
  * 4. Copy the /exec link into  www/config.js  (SHEET_URL) in GitHub.
  *
  * Tabs created automatically: Clients, Prayer, Ayat, Settings, Backup.
- * Everything the app shows (clients, prayer times, daily ayat) lives in this Sheet.
+ * Everything the app shows (clients, prayer times, daily ayah) lives in this Sheet.
  */
 var TZ = 'Asia/Dubai';
 var CLIENT_HEADERS = ['id','name','phone','location','mealTime','serviceType','startDate','endDate','rate','paid','paymentMode','status','photo'];
@@ -20,7 +20,7 @@ var YASIN_TOTAL = 83;
 
 /* ---------- one-time setup + daily trigger ---------- */
 function setup() {
-  ['Clients','Prayer','Ayat','Settings'].forEach(function (n) { sheet_(n); });
+  ['Clients','Prayer','Ayat','Settings','Backup'].forEach(function (n) { sheet_(n); });
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('dailyRefresh').timeBased().everyDays(1).atHour(1).inTimezone(TZ).create();
   dailyRefresh();
@@ -28,13 +28,14 @@ function setup() {
 function dailyRefresh() {
   refreshPrayer_();
   if (ayatCount_() < YASIN_TOTAL) refreshAyat_();
+  cleanOldPrayer_();
 }
 
 /* ---------- sheet helpers ---------- */
 function sheet_(name) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(name);
-  var heads = name === 'Clients' ? CLIENT_HEADERS : name === 'Prayer' ? PRAYER_HEADERS : name === 'Ayat' ? ['n','arabic','urdu'] : name === 'Settings' ? ['key','value'] : null;
+  var heads = name === 'Clients' ? CLIENT_HEADERS : name === 'Prayer' ? PRAYER_HEADERS : name === 'Ayat' ? ['n','arabic','urdu'] : name === 'Settings' ? ['key','value'] : name === 'Backup' ? ['deletedAt'].concat(CLIENT_HEADERS.slice(0, CLIENT_HEADERS.length - 1)) : null;
   if (!sh) sh = ss.insertSheet(name);
   if (heads && sh.getLastRow() === 0) {
     sh.getRange(1, 1, 1, heads.length).setValues([heads]).setFontWeight('bold');
@@ -47,6 +48,10 @@ function todayISO_() { return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd')
 function addDaysISO_(iso, n) {
   var p = iso.split('-'); var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2] + n));
   return Utilities.formatDate(d, 'UTC', 'yyyy-MM-dd');
+}
+function dayNumber_(iso) {
+  var p = iso.split('-');
+  return Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000);
 }
 function cellText_(v) {
   if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
@@ -122,13 +127,14 @@ function deleteClient_(id) {
 /* ---------- settings ---------- */
 function getSetting_(key) {
   var sh = sheet_('Settings'); var rows = sh.getDataRange().getValues();
-  for (var i = 1; i < rows.length; i++) if (rows[i][0] === key) return String(rows[i][1]);
+  for (var i = 1; i < rows.length; i++) if (rows[i][0] === key) return cellText_(rows[i][1]);
   return '';
 }
 function setSetting_(key, value) {
   var sh = sheet_('Settings'); var rows = sh.getDataRange().getValues();
-  for (var i = 1; i < rows.length; i++) if (rows[i][0] === key) { sh.getRange(i + 1, 2).setValue(value); return; }
-  sh.appendRow([key, value]);
+  for (var i = 1; i < rows.length; i++) if (rows[i][0] === key) { sh.getRange(i + 1, 2).setNumberFormat('@').setValue(value); return; }
+  var r = sh.getLastRow() + 1;
+  sh.getRange(r, 1, 1, 2).setNumberFormat('@').setValues([[key, value]]);
 }
 
 /* ---------- home data (prayer + ayat) ---------- */
@@ -158,21 +164,20 @@ function prayerRow_(iso) {
   return null;
 }
 function ayatCount_() { return Math.max(sheet_('Ayat').getLastRow() - 1, 0); }
+/** ONE ayah per day: verse 1 on the start day, then the next verse every day, then it repeats. */
 function todaysAyat_(iso) {
   var sh = sheet_('Ayat'); var n = ayatCount_();
   if (!n) return [];
-  var p = iso.split('-');
-  var dayNum = Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000);
+  var start = getSetting_('ayatStart');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) { start = iso; setSetting_('ayatStart', start); }
   var total = Math.min(n, YASIN_TOTAL);
-  var start = (dayNum * 3) % total;
+  var diff = dayNumber_(iso) - dayNumber_(start);
+  var num = (((diff % total) + total) % total) + 1;
   var rows = sh.getRange(2, 1, n, 3).getValues();
-  var byN = {}; rows.forEach(function (r) { byN[Number(r[0])] = r; });
-  var out = [];
-  for (var i = 0; i < 3; i++) {
-    var num = ((start + i) % total) + 1; var r = byN[num];
-    if (r) out.push({ n: num, ar: String(r[1]), ur: String(r[2]) });
+  for (var i = 0; i < rows.length; i++) {
+    if (Number(rows[i][0]) === num) return [{ n: num, ar: String(rows[i][1]), ur: String(rows[i][2]) }];
   }
-  return out;
+  return [];
 }
 
 /* ---------- prayer times: Khaleej Times (Ajman table), fallback calculated ---------- */
@@ -216,7 +221,8 @@ function fetchCalculated_(y, mo) {
   var j = JSON.parse(UrlFetchApp.fetch(url, { muteHttpExceptions: true }).getContentText());
   var out = [];
   (j.data || []).forEach(function (d) {
-    var g = d.date.gregorian, row = { date: g.year + '-' + g.month.number.toString().replace(/^(\d)$/, '0$1') + '-' + g.day, source: 'Calculated (UAE method)' };
+    var g = d.date.gregorian;
+    var row = { date: g.year + '-' + ('0' + g.month.number).slice(-2) + '-' + ('0' + g.day).slice(-2), source: 'Calculated (UAE method)' };
     PRAYER_KEYS.forEach(function (k) { row[k] = String(d.timings[k]).substring(0, 5); });
     out.push(row);
   });
@@ -246,6 +252,15 @@ function refreshPrayer_() {
     sh.getRange(row, 1, 1, vals.length).setNumberFormat('@').setValues([vals]);
     if (!idx[r.date]) idx[r.date] = row;
   });
+}
+/** Keeps the Prayer tab small: removes days older than 7 days. */
+function cleanOldPrayer_() {
+  var sh = sheet_('Prayer'); var rows = sh.getDataRange().getValues();
+  var limit = addDaysISO_(todayISO_(), -7);
+  for (var i = rows.length - 1; i >= 1; i--) {
+    var d = cellText_(rows[i][0]);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d < limit) sh.deleteRow(i + 1);
+  }
 }
 
 /* ---------- ayat: Surah Yaseen, Urdu from Irfan-ul-Quran ---------- */
