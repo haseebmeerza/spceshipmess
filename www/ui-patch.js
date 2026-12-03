@@ -1,20 +1,24 @@
 /* Spice Ship - UI update: visible bottom buttons, one-screen Home (no scroll),
-   smaller prettier ayah, full app info footer.
+   smaller prettier ayah, full version footer, one-tap User / Admin login.
    Loaded after the main script (injected by .github/workflows/pages.yml). */
 (function () {
   var css = [
-    /* bottom buttons: darker colours, full opacity, bigger bold white text with shadow */
+    /* bottom buttons */
     'nav button{opacity:1!important;font-size:12.5px!important;font-weight:800!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.75);letter-spacing:.2px;filter:brightness(.8)!important}',
     'nav button.active{filter:none!important;box-shadow:inset 0 -5px 0 #facc15!important}',
     '#tab-home{--c:#b91c1c}#tab-current{--c:#15803d}#tab-renew{--c:#c2410c}#tab-all{--c:#1d4ed8}#tab-pnl{--c:#7e22ce}',
     '.btn-sync{background:rgba(0,0,0,.28)!important;color:#fff!important;font-weight:700!important;border-color:rgba(255,255,255,.55)!important}',
-    /* footer: full app info, two lines, never cut */
+    /* footer */
     'footer{padding:5px 8px!important;line-height:1.35!important}',
     'footer span,.login-footer span{white-space:normal!important;text-align:left;font-size:11px!important;line-height:1.4}',
     'footer span{color:#e5e7eb}',
     '.login-footer{left:0;right:0;justify-content:center!important;padding:0 12px}',
     '.login-footer a{color:#fde68a;text-decoration:none}',
-    /* Home: one screen, no scroll */
+    /* login: User / Admin switch */
+    '.lg-switch{display:flex;gap:8px;margin-bottom:12px}',
+    '.lg-switch button{flex:1;padding:10px 4px;border-radius:8px;border:2px solid #d1d5db;background:#f9fafb;font-weight:800;font-size:13px;color:#374151;cursor:pointer}',
+    '.lg-switch button.on{background:#b91c1c;border-color:#b91c1c;color:#fff}',
+    /* Home */
     'body.home-fit{overflow:hidden}',
     '.hf-wrap{display:flex;flex-direction:column;gap:10px;overflow:hidden}',
     '.hf-ayat{flex:1;min-height:0;overflow:hidden;margin:0!important;display:flex;flex-direction:column;background:linear-gradient(180deg,#fffdf4,#ffffff)!important;border:1.5px solid #e9d8a6!important;border-radius:14px!important;padding:10px 14px!important}',
@@ -34,13 +38,50 @@
   ].join('\n');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
-  function fixFooter() {
-    var v = (typeof APP_VERSION !== 'undefined') ? APP_VERSION : '1.0';
+  /* ---------- footer: FULL real version (read from the installed APK) ---------- */
+  function setFooter(ver) {
     document.querySelectorAll('footer > span, .login-footer > span').forEach(function (s) {
-      s.innerHTML = 'Spice Ship Mess Control &nbsp;|&nbsp; App v' + v +
+      s.innerHTML = 'Spice Ship Mess Control &nbsp;|&nbsp; App v' + ver +
         '<br>Dev: Haseeb Mirza &nbsp;<a href="tel:+971507256801">+971507256801</a>';
     });
   }
+  function fixFooter() {
+    setFooter((typeof APP_VERSION !== 'undefined') ? APP_VERSION : '1.0');
+    try {
+      var cap = window.Capacitor, A = cap && cap.Plugins && cap.Plugins.App;
+      if (A && A.getInfo) A.getInfo().then(function (i) { if (i && i.version) setFooter(i.version); }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* ---------- login: User = spiceship / spiceship (saved), Admin = name filled, password typed ---------- */
+  function savedMode() { try { return localStorage.getItem('spice_login_mode') === 'admin' ? 'admin' : 'user'; } catch (e) { return 'user'; } }
+  function setLoginMode(m, save) {
+    var u = document.getElementById('loginUser'), p = document.getElementById('loginPass');
+    if (!u || !p) return;
+    if (save) { try { localStorage.setItem('spice_login_mode', m); } catch (e) {} }
+    document.getElementById('lgUser').classList.toggle('on', m === 'user');
+    document.getElementById('lgAdmin').classList.toggle('on', m === 'admin');
+    if (m === 'user') { u.value = 'spiceship'; p.value = 'spiceship'; }
+    else {
+      u.value = 'admin'; p.value = '';
+      var ls = document.getElementById('loginScreen');
+      if (ls && ls.style.display !== 'none') setTimeout(function () { p.focus(); }, 60);
+    }
+  }
+  function buildLoginSwitch() {
+    var form = document.querySelector('#loginScreen form');
+    if (!form || document.getElementById('lgUser')) return;
+    var sw = document.createElement('div'); sw.className = 'lg-switch';
+    sw.innerHTML = '<button type="button" id="lgUser">\uD83D\uDC64 User</button><button type="button" id="lgAdmin">\uD83D\uDD11 Admin</button>';
+    form.parentNode.insertBefore(sw, form);
+    document.getElementById('lgUser').onclick = function () { setLoginMode('user', true); };
+    document.getElementById('lgAdmin').onclick = function () { setLoginMode('admin', true); };
+    setLoginMode(savedMode(), false);
+  }
+  var origLogout = window.logoutApp;
+  window.logoutApp = function () { origLogout(); setLoginMode(savedMode(), false); };
+
+  /* ---------- layout helpers ---------- */
   function fixPad() {
     var bw = document.querySelector('.bottom-wrapper');
     if (bw) document.body.style.paddingBottom = (bw.offsetHeight + 10) + 'px';
@@ -117,6 +158,6 @@
       '<div class="hf-cd">' + cd + '</div>';
   };
 
-  fixFooter(); fixPad();
+  buildLoginSwitch(); fixFooter(); fixPad();
   window.addEventListener('resize', function () { fixPad(); sizeHome(); fitAyat(); });
 })();
