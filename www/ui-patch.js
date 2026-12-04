@@ -18,12 +18,13 @@
     '.lg-switch{display:flex;gap:8px;margin-bottom:12px}',
     '.lg-switch button{flex:1;padding:10px 4px;border-radius:8px;border:2px solid #d1d5db;background:#f9fafb;font-weight:800;font-size:13px;color:#374151;cursor:pointer}',
     '.lg-switch button.on{background:#b91c1c;border-color:#b91c1c;color:#fff}',
-    /* logo: transparent, no white box, no circle */
+    /* logo: transparent, no white box, no circle (white background is removed in the browser, see cleanLogo) */
+    'html:not(.logo-ready) .login-logo,html:not(.logo-ready) .header-logo{visibility:hidden}',
     '.login-logo,.header-logo{background:transparent!important;border:none!important;border-radius:0!important;object-fit:contain!important}',
     '.login-logo{width:130px!important;height:130px!important;margin:-6px auto 4px!important}',
     '.header-logo{width:44px!important;height:44px!important}',
     /* Home watermark: the restaurant logo behind the whole Home screen */
-    '#homeWm{display:none;position:fixed;top:48px;left:0;right:0;bottom:0;z-index:0;pointer-events:none;background:url(logo.png) center center/min(86vw,520px) auto no-repeat;opacity:.2}',
+    '#homeWm{display:none;position:fixed;top:48px;left:0;right:0;bottom:0;z-index:0;pointer-events:none;background:center center/min(86vw,520px) auto no-repeat;opacity:.2}',
     'body.on-home #homeWm{display:block}',
     /* Home */
     'body.home-fit{overflow:hidden}',
@@ -46,6 +47,66 @@
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   var wm = document.createElement('div'); wm.id = 'homeWm'; document.body.appendChild(wm);
+
+  /* ---------- logo: remove the white background (flood-fill from the edges), crop, then use everywhere ---------- */
+  function applyLogo(url) {
+    document.querySelectorAll('.login-logo,.header-logo').forEach(function (im) { im.src = url; });
+    if (url !== 'logo.png') wm.style.backgroundImage = 'url(' + url + ')';
+    document.documentElement.classList.add('logo-ready');
+  }
+  function cleanLogo() {
+    var img = new Image();
+    img.onerror = function () { document.documentElement.classList.add('logo-ready'); };
+    img.onload = function () {
+      try {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        var x = c.getContext('2d'); x.drawImage(img, 0, 0);
+        var d = x.getImageData(0, 0, w, h), a = d.data, N = w * h;
+        function bg(p) { var i = p * 4; return a[i + 3] < 12 || (a[i] > 226 && a[i + 1] > 226 && a[i + 2] > 226); }
+        var seen = new Uint8Array(N), stack = [], p, q, k;
+        for (k = 0; k < w; k++) { stack.push(k, (h - 1) * w + k); }
+        for (k = 0; k < h; k++) { stack.push(k * w, k * w + w - 1); }
+        while (stack.length) {
+          p = stack.pop();
+          if (seen[p] || !bg(p)) continue;
+          seen[p] = 1;
+          var px = p % w;
+          if (px > 0) stack.push(p - 1);
+          if (px < w - 1) stack.push(p + 1);
+          if (p >= w) stack.push(p - w);
+          if (p < N - w) stack.push(p + w);
+        }
+        /* soften the edge: pixels touching the removed area that are still pale become half transparent */
+        var edge = [];
+        for (p = 0; p < N; p++) {
+          if (seen[p]) continue;
+          var xx = p % w, near = (xx > 0 && seen[p - 1]) || (xx < w - 1 && seen[p + 1]) || (p >= w && seen[p - w]) || (p < N - w && seen[p + w]);
+          if (near) edge.push(p);
+        }
+        for (k = 0; k < edge.length; k++) {
+          q = edge[k] * 4;
+          var pale = (a[q] + a[q + 1] + a[q + 2]) / 3;
+          if (pale > 200) a[q + 3] = Math.max(0, Math.round(a[q + 3] * (255 - pale) / 55));
+        }
+        var minX = w, minY = h, maxX = 0, maxY = 0;
+        for (p = 0; p < N; p++) {
+          if (seen[p]) { a[p * 4 + 3] = 0; continue; }
+          if (a[p * 4 + 3] > 20) {
+            var X = p % w, Y = (p - X) / w;
+            if (X < minX) minX = X; if (X > maxX) maxX = X; if (Y < minY) minY = Y; if (Y > maxY) maxY = Y;
+          }
+        }
+        if (maxX <= minX || maxY <= minY) throw new Error('empty');
+        x.putImageData(d, 0, 0);
+        var cw = maxX - minX + 1, ch = maxY - minY + 1, o = document.createElement('canvas');
+        o.width = cw; o.height = ch;
+        o.getContext('2d').drawImage(c, minX, minY, cw, ch, 0, 0, cw, ch);
+        applyLogo(o.toDataURL('image/png'));
+      } catch (e) { document.documentElement.classList.add('logo-ready'); }
+    };
+    img.src = 'logo.png';
+  }
 
   /* ---------- footer: FULL real version (read from the installed APK) ---------- */
   function setFooter(ver) {
@@ -194,6 +255,6 @@
     };
   }
 
-  buildLoginSwitch(); fixFooter(); fixPad();
+  buildLoginSwitch(); fixFooter(); fixPad(); cleanLogo();
   window.addEventListener('resize', function () { fixPad(); sizeHome(); fitAyat(); });
 })();
