@@ -17,15 +17,15 @@
     'button{-webkit-tap-highlight-color:transparent}',
     '.hf-btn,.btn-sm,.btn-add,.btn-sync,.btn-save{transition:transform .12s ease,filter .12s ease}',
     '.hf-btn:active,.btn-sm:active,.btn-add:active,.btn-sync:active,.btn-save:active{transform:scale(.96)}',
-    /* floating bottom bar */
-    '.bottom-wrapper{background:linear-gradient(to top,var(--bg) 64%,rgba(243,244,246,0))!important;border-top:none!important;padding:16px 12px calc(2px + env(safe-area-inset-bottom,0px))!important;pointer-events:none}',
+    /* floating bottom bar: SQUARE coloured buttons */
+    '.bottom-wrapper{background:linear-gradient(to top,var(--bg) 64%,rgba(243,244,246,0))!important;border-top:none!important;padding:16px 10px calc(2px + env(safe-area-inset-bottom,0px))!important;pointer-events:none}',
     '.bottom-wrapper nav,.bottom-wrapper footer{pointer-events:auto}',
-    'nav{position:relative;height:62px!important;border-radius:32px;background:#161b26!important;padding:5px!important;gap:0!important;overflow:hidden;box-shadow:0 12px 30px rgba(15,23,42,.38),0 2px 6px rgba(0,0,0,.25)}',
-    'nav button{position:relative;z-index:1;background:transparent!important;opacity:1!important;filter:none!important;box-shadow:none!important;border-radius:27px!important;color:rgba(255,255,255,.7)!important;font-size:11px!important;font-weight:700!important;text-shadow:none!important;letter-spacing:.2px;transition:color .25s ease}',
+    'nav{height:60px!important;background:transparent!important;padding:0!important;gap:5px!important;overflow:visible}',
+    '#tab-home{--c:#b91c1c}#tab-current{--c:#15803d}#tab-renew{--c:#c2410c}#tab-all{--c:#1d4ed8}#tab-pnl{--c:#7e22ce}',
+    'nav button{background:var(--c)!important;opacity:.8!important;filter:brightness(.82)!important;border-radius:6px!important;color:#fff!important;font-size:11.5px!important;font-weight:800!important;text-shadow:0 1px 3px rgba(0,0,0,.7);letter-spacing:.2px;box-shadow:0 6px 14px rgba(0,0,0,.28)!important;transition:transform .3s cubic-bezier(.34,1.4,.5,1),opacity .25s ease,filter .25s ease,box-shadow .25s ease}',
     'nav button>span:first-child{transition:transform .3s cubic-bezier(.34,1.4,.5,1)}',
-    'nav button.active{color:#fff!important;font-weight:800!important}',
-    'nav button.active>span:first-child{transform:translateY(-1px) scale(1.14)}',
-    '.nav-pill{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/5);border-radius:27px;background:var(--pc,#b91c1c);transform:translateX(calc(var(--i,0)*100%));transition:transform .4s cubic-bezier(.34,1.25,.5,1),background .3s ease;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:0}',
+    'nav button.active{opacity:1!important;filter:none!important;transform:translateY(-5px);box-shadow:inset 0 -5px 0 #facc15,0 10px 18px rgba(0,0,0,.35)!important}',
+    'nav button.active>span:first-child{transform:scale(1.12)}',
     '.nav-badge{z-index:2;top:5px!important;right:16%!important}',
     '.btn-sync{background:rgba(0,0,0,.28)!important;color:#fff!important;font-weight:700!important;border-color:rgba(255,255,255,.55)!important}',
     /* footer */
@@ -44,9 +44,9 @@
     '.login-logo,.header-logo{background:transparent!important;border:none!important;border-radius:0!important;object-fit:contain!important}',
     '.login-logo{width:130px!important;height:130px!important;margin:-6px auto 4px!important}',
     '.header-logo{width:44px!important;height:44px!important}',
-    /* Home watermark: the restaurant logo behind the whole Home screen */
-    '#homeWm{display:none;position:fixed;top:48px;left:0;right:0;bottom:0;z-index:0;pointer-events:none;background:center center/min(86vw,520px) auto no-repeat;opacity:.2}',
-    'body.on-home #homeWm{display:block}',
+    /* watermark: the restaurant logo on every screen */
+    '#homeWm{display:none;position:fixed;top:48px;left:0;right:0;bottom:0;z-index:5;pointer-events:none;background:center center/min(86vw,520px) auto no-repeat;opacity:.07}',
+    'html.logo-ready #homeWm{display:block}',
     /* Home */
     'body.home-fit{overflow:hidden}',
     '.hf-wrap{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;overflow:hidden}',
@@ -63,7 +63,7 @@
     '.hf-ayat h3 svg{color:#374151}',
     '.hf-ayat .hf-ayat-body{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center}',
     '.hf-ayat .ayat-ar{font-size:calc(25px*var(--k,1));font-weight:700;line-height:1.75;text-align:center;color:#111827}',
-    '.hf-ayat .ayat-ur{font-size:calc(14px*var(--k,1));line-height:1.9;text-align:center;color:#374151;margin-top:2px;padding-top:2px}',
+    '.hf-ayat .ayat-ur{font-size:calc(14.5px*var(--k,1));font-weight:700;line-height:1.9;text-align:center;color:#111827;margin-top:2px;padding-top:2px}',
     '.hf-ayat .ayat-ref{flex-shrink:0;color:#6b7280!important;font-size:10.5px!important;margin-top:2px!important}',
     '.hf-next{flex-shrink:0;background:linear-gradient(180deg,#fffefb,#fbf8ee);border:1.5px solid #d9cfae;border-radius:18px;padding:9px 10px 8px;text-align:center;box-shadow:0 3px 12px rgba(120,95,30,.12)}',
     '.hf-label{font-size:11px;color:#1f2937;font-weight:700}',
@@ -213,22 +213,12 @@
     while (box.offsetHeight > room && k > 0.55) { k -= 0.05; box.style.setProperty('--k', k.toFixed(2)); }
   }
 
-  /* ---------- floating bar: sliding highlight + smooth screen change ---------- */
+  /* ---------- smooth screen change between tabs ---------- */
   var TABS = ['home', 'current', 'renew', 'all', 'pnl'];
-  var TAB_COLORS = { home: '#b91c1c', current: '#15803d', renew: '#c2410c', all: '#1d4ed8', pnl: '#7e22ce' };
-  var navEl = document.querySelector('nav'), pill = null;
-  if (navEl) { pill = document.createElement('div'); pill.className = 'nav-pill'; navEl.insertBefore(pill, navEl.firstChild); }
-  function movePill(tab) {
-    if (!pill) return;
-    var i = TABS.indexOf(tab); if (i < 0) i = 0;
-    pill.style.setProperty('--i', i);
-    pill.style.setProperty('--pc', TAB_COLORS[tab] || '#b91c1c');
-  }
   var origSwitch = window.switchTab;
   window.switchTab = function (tab) {
     var from = TABS.indexOf(currentTab), to = TABS.indexOf(tab);
     origSwitch(tab);
-    movePill(tab);
     var c = document.getElementById('appContent');
     if (c && from !== to) {
       c.classList.remove('sl-r', 'sl-l');
@@ -236,12 +226,10 @@
       c.classList.add(to > from ? 'sl-r' : 'sl-l');
     }
   };
-  movePill(currentTab);
 
   var origRender = window.render;
   window.render = function () {
     document.body.classList.toggle('home-fit', currentTab === 'home' && loadState === 'ok');
-    document.body.classList.toggle('on-home', currentTab === 'home');
     origRender();
     fixPad();
   };
@@ -337,7 +325,7 @@
   /* ---------- meal prices: filled when the meal plan / service type is chosen, still editable ---------- */
   var PRICES = {
     'Table Service': { '1 Time': 160, '2 Times': 280 },
-    'Delivery':      { '1 Time': 180, '2 Times': 340 }
+    'Delivery':      { '1 Time': 180, '2 Times': 320 }
   };
   function autoPrice() {
     var s = document.getElementById('serviceType'), m = document.getElementById('mealTime'), r = document.getElementById('rate');
