@@ -475,4 +475,697 @@
   // Logos (one copy of each, used on login screen, header and footers)
   const LOGO_SRC = 'data:image/jpeg;base64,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';
   const FOOTER_SRC = 'data:image/jpeg;base64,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';
-  const FOOTER_SRC_PLACEHOLDER = '';
+  document.querySelectorAll('.login-logo, .header-logo').forEach(function (im) { im.src = LOGO_SRC; });
+  document.querySelectorAll('.footer-logo').forEach(function (im) { im.src = FOOTER_SRC; });
+
+  const APP_VERSION = '1.0';
+  const SHEET_URL = ((window.SPICE_CONFIG && window.SPICE_CONFIG.SHEET_URL) || '').trim();
+  let clients = [];
+  let homeData = null;
+  let loadState = SHEET_URL ? 'loading' : 'noconfig';
+  let lastLoad = 0;      // last successful load
+  let lastTry = 0;       // last attempt (success or not)
+  let loadBusy = false;
+  let currentTab = 'home';
+  let currentPhotoData = '';
+  let activeMediaStream = null;
+  let pnlYear = String(new Date().getFullYear());
+
+  // Everything that comes from the Google Sheet is escaped before it is put into the page
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // Check Session Login
+  if (localStorage.getItem('spice_ship_logged_in') === 'true') {
+    document.getElementById('loginScreen').style.display = 'none';
+  }
+
+  const ACCOUNTS = { 'spiceship': { pass: 'spiceship', role: 'user' }, 'spiceahip': { pass: 'spiceship', role: 'user' }, 'admin': { pass: 'haseeb', role: 'admin' } };
+  function isAdmin() { return localStorage.getItem('spice_ship_role') === 'admin'; }
+  function applyRole() {
+    const adm = isAdmin();
+    const box = document.getElementById('sheetAdminBox');
+    if (box) box.style.display = adm ? 'block' : 'none';
+    const sb = document.getElementById('btnSettings');
+    if (sb) sb.style.display = adm ? 'inline-block' : 'none';
+  }
+  function handleLogin(e) {
+    e.preventDefault();
+    const u = document.getElementById('loginUser').value.trim().toLowerCase();
+    const p = document.getElementById('loginPass').value.trim().toLowerCase();
+    const acc = ACCOUNTS[u];
+    if (acc && acc.pass === p) {
+      // the password itself is never saved on the phone, only "logged in" + role
+      localStorage.setItem('spice_ship_logged_in', 'true');
+      localStorage.setItem('spice_ship_role', acc.role);
+      localStorage.setItem('spice_ship_user', u);
+      localStorage.removeItem('spice_ship_pass');
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('loginError').style.display = 'none';
+      applyRole();
+      startSession();
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  }
+
+  function logoutApp() {
+    ['spice_ship_logged_in', 'spice_ship_role', 'spice_ship_user', 'spice_ship_pass'].forEach(k => localStorage.removeItem(k));
+    closeSettingsModal();
+    closeModal();
+    // nothing from the previous user stays in memory
+    clients = []; homeData = null; lastLoad = 0;
+    loadState = SHEET_URL ? 'loading' : 'noconfig';
+    applyRole();
+    document.getElementById('loginUser').value = '';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginScreen').style.display = 'flex';
+  }
+
+
+  applyRole();
+  localStorage.removeItem('spice_ship_pass');   // remove password saved by older app versions
+  const loggedInNow = () => localStorage.getItem('spice_ship_logged_in') === 'true';
+
+  // Android hardware back button: close open popups first, then minimise app
+  (function () {
+    const cap = window.Capacitor;
+    const App = cap && cap.Plugins && cap.Plugins.App;
+    if (!App || !App.addListener) return;
+    App.addListener('backButton', function () {
+      const open = document.querySelector('.modal.open');
+      if (open) {
+        if (open.id === 'settingsModal') closeSettingsModal(); else closeModal();
+      } else if (App.minimizeApp) { App.minimizeApp(); } else { App.exitApp(); }
+    });
+  })();
+
+  // ================= GOOGLE SHEET DATA LAYER (nothing stored on phone) =================
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg; t.style.display = 'block';
+    clearTimeout(showToast._t); showToast._t = setTimeout(() => { t.style.display = 'none'; }, 3500);
+  }
+  async function sheetCall(method, params, body) {
+    if (!SHEET_URL) throw new Error('Sheet link not set');
+    let url = SHEET_URL;
+    const opt = { method };
+    if (method === 'GET') url += (url.includes('?') ? '&' : '?') + new URLSearchParams(Object.assign({ _t: Date.now() }, params)).toString();
+    else { opt.headers = { 'Content-Type': 'text/plain;charset=utf-8' }; opt.body = JSON.stringify(body); }
+    const res = await fetch(url, opt);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const j = await res.json();
+    if (!j || !j.ok) throw new Error((j && j.error) || 'Sheet error');
+    return j;
+  }
+  async function loadFromSheet(showLoading) {
+    if (!SHEET_URL) { loadState = 'noconfig'; render(); return; }
+    if (loadBusy) return;                       // never run two loads at the same time
+    loadBusy = true; lastTry = Date.now();
+    if (showLoading) { loadState = 'loading'; render(); }
+    try {
+      // clients are required; home data (prayer/ayah) is optional so a problem there never hides the clients
+      const [c, hm] = await Promise.allSettled([sheetCall('GET', { action: 'clients' }), sheetCall('GET', { action: 'home' })]);
+      if (c.status !== 'fulfilled') throw c.reason;
+      clients = c.value.clients || [];
+      if (hm.status === 'fulfilled') homeData = hm.value.home || homeData;
+      loadState = 'ok'; lastLoad = Date.now();
+    } catch (err) {
+      if (loadState !== 'ok') loadState = 'error'; else showToast('⚠️ Could not refresh from Google Sheet');
+    } finally {
+      loadBusy = false;
+    }
+    render();
+  }
+  function startSession() { loadFromSheet(true); }
+  function openSettingsModal() {
+    document.getElementById('syncStatusMsg').innerText = loadState === 'ok' ? 'Connected to Google Sheet.' : 'Not connected to Google Sheet.';
+    loadOffsetsToForm();
+    document.getElementById('settingsModal').classList.add('open');
+  }
+  function closeSettingsModal() { document.getElementById('settingsModal').classList.remove('open'); }
+
+  function parseLocalDate(dateStr) {
+    if (!dateStr) return new Date();
+    const parts = dateStr.split('-');
+    return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+  }
+
+  function formatDateDDMMYYYY(dateStr) {
+    if (!dateStr) return '';
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return dateStr;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+
+  function formatDateInput(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function addOneMonth(dateStr) {
+    const d = parseLocalDate(dateStr);
+    const day = d.getDate();
+    d.setMonth(d.getMonth() + 1);
+    if (d.getDate() < day) {
+      d.setDate(0);
+    }
+    return formatDateInput(d);
+  }
+
+  function autoSetEndDate() {
+    const startVal = document.getElementById('startDate').value;
+    if (startVal) {
+      document.getElementById('endDate').value = addOneMonth(startVal);
+    }
+  }
+
+  function getDaysLeft(endDateStr) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const end = parseLocalDate(endDateStr);
+    end.setHours(0, 0, 0, 0);
+    return Math.round((end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('searchInput').style.display = (tab === 'pnl' || tab === 'home') ? 'none' : 'block';
+    render();
+  }
+
+  // Live Camera Functions
+  async function startCamera() {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        activeMediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+          audio: false
+        });
+        const video = document.getElementById('cameraStream');
+        video.srcObject = activeMediaStream;
+        document.getElementById('cameraBox').style.display = 'block';
+      } catch (err) {
+        document.getElementById('nativeCamInput').click();
+      }
+    } else {
+      document.getElementById('nativeCamInput').click();
+    }
+  }
+
+  function stopCamera() {
+    if (activeMediaStream) {
+      activeMediaStream.getTracks().forEach(t => t.stop());
+      activeMediaStream = null;
+    }
+    document.getElementById('cameraBox').style.display = 'none';
+  }
+
+  function capturePhoto() {
+    const video = document.getElementById('cameraStream');
+    if (!video.videoWidth) return;
+    const canvas = document.createElement('canvas');
+    const maxSize = 220;
+    let w = video.videoWidth, h = video.videoHeight;
+    if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
+    else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
+    canvas.width = w;
+    canvas.height = h;
+    canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+    currentPhotoData = canvas.toDataURL('image/jpeg', 0.75);
+    const prev = document.getElementById('photoPreview');
+    prev.src = currentPhotoData;
+    prev.style.display = 'block';
+    stopCamera();
+  }
+
+  function handlePhoto(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const img = new Image();
+      img.onload = function() {
+        const canvas = document.createElement('canvas');
+        const maxSize = 220;
+        let w = img.width, h = img.height;
+        if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
+        else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        currentPhotoData = canvas.toDataURL('image/jpeg', 0.75);
+        const prev = document.getElementById('photoPreview');
+        prev.src = currentPhotoData;
+        prev.style.display = 'block';
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';   // allows choosing the same picture again
+  }
+
+  function openModal(id = null) {
+    stopCamera();
+    const form = document.getElementById('clientForm');
+    form.reset();
+    currentPhotoData = '';
+    document.getElementById('photoPreview').style.display = 'none';
+    document.getElementById('deleteBtn').style.display = 'none';
+    document.getElementById('clientId').value = '';
+    document.getElementById('modalTitle').innerText = 'Add Mess Client';
+
+    if (id) {
+      const c = clients.find(x => x.id === id);
+      if (c) {
+        document.getElementById('modalTitle').innerText = 'Edit Client';
+        document.getElementById('clientId').value = c.id;
+        document.getElementById('name').value = c.name;
+        document.getElementById('phone').value = c.phone;
+        document.getElementById('location').value = c.location;
+        document.getElementById('mealTime').value = c.mealTime;
+        document.getElementById('serviceType').value = c.serviceType;
+        document.getElementById('startDate').value = c.startDate;
+        document.getElementById('endDate').value = c.endDate;
+        document.getElementById('rate').value = c.rate;
+        document.getElementById('paid').value = c.paid;
+        document.getElementById('paymentMode').value = c.paymentMode;
+        document.getElementById('status').value = c.status;
+        document.getElementById('deleteBtn').style.display = isAdmin() ? 'block' : 'none';
+        if (c.photo) {
+          currentPhotoData = c.photo;
+          const prev = document.getElementById('photoPreview');
+          prev.src = c.photo;
+          prev.style.display = 'block';
+        }
+      }
+    } else {
+      const todayStr = formatDateInput(new Date());
+      document.getElementById('startDate').value = todayStr;
+      document.getElementById('endDate').value = addOneMonth(todayStr);
+    }
+    document.getElementById('clientModal').classList.add('open');
+  }
+
+  function closeModal() {
+    stopCamera();
+    document.getElementById('clientModal').classList.remove('open');
+  }
+
+  async function saveClient(e) {
+    e.preventDefault();
+    const id = document.getElementById('clientId').value || Date.now().toString();
+    const existing = clients.find(x => x.id === id);
+    const clientObj = {
+      id,
+      name: document.getElementById('name').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      location: document.getElementById('location').value.trim(),
+      mealTime: document.getElementById('mealTime').value,
+      serviceType: document.getElementById('serviceType').value,
+      startDate: document.getElementById('startDate').value,
+      endDate: document.getElementById('endDate').value,
+      rate: parseFloat(document.getElementById('rate').value) || 0,
+      paid: parseFloat(document.getElementById('paid').value) || 0,
+      paymentMode: document.getElementById('paymentMode').value,
+      status: document.getElementById('status').value,
+      photo: currentPhotoData || (existing ? existing.photo : '')
+    };
+    if (clientObj.endDate < clientObj.startDate) {
+      alert('End date cannot be before the start date.');
+      return;
+    }
+    const btn = document.querySelector('#clientForm .btn-save');
+    btn.disabled = true; btn.innerText = 'Saving to Google Sheet…';
+    try {
+      await sheetCall('POST', null, { action: 'upsert', client: clientObj });
+      if (existing) clients[clients.findIndex(x => x.id === id)] = clientObj; else clients.unshift(clientObj);
+      closeModal();
+      render();
+    } catch (err) {
+      alert('Could not save to Google Sheet. Check internet and try again.');
+    } finally {
+      btn.disabled = false; btn.innerText = 'Save Client Details';
+    }
+  }
+
+  async function deleteClient() {
+    if (!isAdmin()) { alert('Only admin can delete clients.'); return; }
+    const id = document.getElementById('clientId').value;
+    if (!confirm('Delete this client permanently?')) return;
+    try {
+      await sheetCall('POST', null, { action: 'delete', id });
+      clients = clients.filter(x => x.id !== id);
+      closeModal();
+      render();
+    } catch (err) {
+      alert('Could not delete from Google Sheet. Check internet and try again.');
+    }
+  }
+
+  function sendWhatsApp(id) {
+    const c = clients.find(x => x.id === id);
+    if (!c) return;
+    let cleanPhone = String(c.phone || '').replace(/[^0-9]/g, '');
+    if (cleanPhone.startsWith('00')) cleanPhone = cleanPhone.substring(2);          // 00971... -> 971...
+    if (cleanPhone.startsWith('0')) cleanPhone = '971' + cleanPhone.substring(1);   // 05x... -> 9715x...
+    const bal = c.rate - c.paid;
+    const startFormatted = formatDateDDMMYYYY(c.startDate);
+    const endFormatted = formatDateDDMMYYYY(c.endDate);
+    const msg = `Assalam-o-Alaikum *${c.name}*,
+
+Thank you for choosing *Spice Ship Restaurant (Al Rashidia 1, Ajman)*!
+
+✅ *Mess Plan:* ${c.mealTime} (${c.serviceType})
+📅 *Started Date:* ${startFormatted}
+⏳ *Expiry Date:* ${endFormatted}
+💰 *Paid:* AED ${c.paid} (${c.paymentMode})${bal > 0 ? `
+⚠️ *Balance Due:* AED ${bal}` : ''}
+
+Thank you!`;
+    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+  }
+
+  function formatDaysLeftText(daysLeft) {
+    if (daysLeft < 0) {
+      const overdue = Math.abs(daysLeft);
+      return overdue === 1 ? 'Expired (1-Day Ago)' : `Expired (${overdue}-Days Ago)`;
+    }
+    if (daysLeft === 0) return '0-Days Left (Ends Today)';
+    if (daysLeft === 1) return '1-Day Left';
+    return `${daysLeft}-Days Left`;
+  }
+
+  function renderCard(c, isRenewTab = false) {
+    const daysLeft = getDaysLeft(c.endDate);
+    const bal = c.rate - c.paid;
+    const isActive = (c.status === 'Active' || c.status === 'Renewed');
+    const isNear = isActive && daysLeft <= 1;
+
+    let badgeClass = 'badge-active';
+    let badgeText = formatDaysLeftText(daysLeft);
+    if (!isActive) {
+      badgeClass = c.status === 'Cancelled' ? 'badge-cancelled' : 'badge-ended';
+      badgeText = c.status;
+    } else if (isNear) {
+      badgeClass = 'badge-renew';
+      badgeText = formatDaysLeftText(daysLeft);
+    }
+
+    const avatarHtml = c.photo
+      ? `<img src="${esc(c.photo)}" class="avatar">`
+      : `<div class="avatar">${esc((c.name || '?').charAt(0).toUpperCase())}</div>`;
+
+    const startFormatted = formatDateDDMMYYYY(c.startDate);
+    const endFormatted = formatDateDDMMYYYY(c.endDate);
+    const idq = esc(c.id);
+
+    return `
+      <div class="card ${!isActive ? 'inactive' : (isNear ? 'near-expiry' : '')}">
+        <div class="card-top">
+          ${avatarHtml}
+          <div class="card-info">
+            <div class="card-name">
+              <span>${esc(c.name)}</span>
+              <span class="badge ${badgeClass}">${esc(badgeText)}</span>
+            </div>
+            <div class="card-sub">📍 ${esc(c.location)} • 📞 ${esc(c.phone)}</div>
+            <div class="card-sub">🍽️ <b>${esc(c.mealTime)}</b> • ${esc(c.serviceType)}</div>
+          </div>
+        </div>
+        <div class="card-grid">
+          <div><span>Start -> End Date</span><b>${esc(startFormatted)}</b> to <b>${esc(endFormatted)}</b></div>
+          <div><span>Rate / Paid (${esc(c.paymentMode)})</span><b>AED ${esc(c.paid)}</b> / ${esc(c.rate)} ${bal > 0 ? `<b style="color:#b91c1c">(Bal: ${esc(bal)})</b>` : ''}</div>
+        </div>
+        <div class="card-actions">
+          ${c.paid > 0 ? `<button class="btn-sm btn-wa" onclick="sendWhatsApp('${idq}')">📲 WhatsApp Receipt</button>` : ''}
+          ${isRenewTab ? `<button class="btn-sm btn-renew" onclick="openModal('${idq}')">🔄 Renew / Update</button>` : ''}
+          <button class="btn-sm btn-edit" onclick="openModal('${idq}')">✏️ Edit</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function setPnlYear(v) { pnlYear = String(v); render(); }
+
+  function render() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    const container = document.getElementById('appContent');
+
+    const renewList = clients.filter(c => (c.status === 'Active' || c.status === 'Renewed') && getDaysLeft(c.endDate) <= 1);
+    const badgeEl = document.getElementById('renewCount');
+    if (renewList.length > 0) {
+      badgeEl.innerText = renewList.length;
+      badgeEl.style.display = 'inline-block';
+    } else {
+      badgeEl.style.display = 'none';
+    }
+
+    if (loadState !== 'ok') {
+      const msgs = { loading: '⏳ Loading data from Google Sheet…', error: '⚠️ Cannot reach Google Sheet. Check internet and try again.', noconfig: '⚙️ Google Sheet link is not set in this app build (config.js).' };
+      container.innerHTML = `<div class="home-box"><div class="ayat-msg">${msgs[loadState]}</div>${loadState === 'error' ? '<button class="btn-save" onclick="loadFromSheet(true)">Retry</button>' : ''}</div>`;
+      return;
+    }
+    if (currentTab === 'home') { renderHome(container); return; }
+
+    if (currentTab === 'pnl') {
+      // Collection report is per YEAR (by client start date), so January of one year never mixes with the next year
+      const thisYear = String(new Date().getFullYear());
+      const yearSet = new Set([thisYear]);
+      clients.forEach(c => {
+        if (!c.startDate) return;
+        const y = parseLocalDate(c.startDate).getFullYear();
+        if (!isNaN(y)) yearSet.add(String(y));
+      });
+      const yearList = Array.from(yearSet).sort();
+      if (!yearSet.has(pnlYear)) pnlYear = thisYear;
+
+      let totalPaid = 0, totalBalance = 0, cashTotal = 0, cardTotal = 0;
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const monthly = Array.from({ length: 12 }, () => ({ cash: 0, card: 0, balance: 0 }));
+
+      clients.forEach(c => {
+        if (!c.startDate) return;
+        const d = parseLocalDate(c.startDate);
+        if (isNaN(d.getTime()) || String(d.getFullYear()) !== pnlYear) return;
+        const mIdx = d.getMonth();
+        const bal = Math.max(0, c.rate - c.paid);
+        totalPaid += c.paid;
+        totalBalance += bal;
+        monthly[mIdx].balance += bal;
+        if (c.paymentMode === 'Cash') { cashTotal += c.paid; monthly[mIdx].cash += c.paid; }
+        if (c.paymentMode === 'Card') { cardTotal += c.paid; monthly[mIdx].card += c.paid; }
+      });
+
+      const monthRowsHtml = monthNames.map((mName, idx) => `
+        <tr>
+          <td><b>${mName}</b></td>
+          <td class="num-col">${monthly[idx].cash.toFixed(2)}</td>
+          <td class="num-col">${monthly[idx].card.toFixed(2)}</td>
+          <td class="num-col ${monthly[idx].balance > 0 ? 'text-red' : ''}">${monthly[idx].balance.toFixed(2)}</td>
+        </tr>
+      `).join('');
+      const yearOpts = yearList.map(y => `<option value="${y}"${y === pnlYear ? ' selected' : ''}>${y}</option>`).join('');
+      const pending = clients.filter(c => (c.rate - c.paid) > 0);
+
+      container.innerHTML = `
+        <div class="summary-card">
+          <div class="summary-row">
+            <span>Year</span>
+            <select class="year-select" onchange="setPnlYear(this.value)">${yearOpts}</select>
+          </div>
+          <div class="summary-row">
+            <span>Cash Collection</span>
+            <strong>AED ${cashTotal.toFixed(2)}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Card Collection</span>
+            <strong>AED ${cardTotal.toFixed(2)}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Total</span>
+            <strong class="text-green">AED ${totalPaid.toFixed(2)}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Balance if any</span>
+            <strong class="text-red">AED ${totalBalance.toFixed(2)}</strong>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <table class="month-table">
+            <thead>
+              <tr>
+                <th>Month ${pnlYear}</th>
+                <th class="num-col">Cash</th>
+                <th class="num-col">Card</th>
+                <th class="num-col">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${monthRowsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:14px; margin-bottom:6px;">Clients with Pending Balance (all years)</h3>
+          ${pending.map(c => `
+            <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #eee; font-size:13px;">
+              <span><b>${esc(c.name)}</b> (${esc(c.phone)})</span>
+              <span class="text-red"><b>AED ${(c.rate - c.paid).toFixed(2)}</b></span>
+            </div>
+          `).join('') || '<p style="font-size:12px; color:#6b7280;">No pending balances!</p>'}
+        </div>
+      `;
+      return;
+    }
+
+    let filtered = clients.filter(c =>
+      String(c.name).toLowerCase().includes(q) ||
+      String(c.phone).includes(q) ||
+      String(c.location).toLowerCase().includes(q)
+    );
+
+    if (currentTab === 'current') {
+      filtered = filtered.filter(c => c.status === 'Active' || c.status === 'Renewed');
+    } else if (currentTab === 'renew') {
+      filtered = filtered.filter(c => (c.status === 'Active' || c.status === 'Renewed') && getDaysLeft(c.endDate) <= 1);
+    }
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="empty">No clients found in this tab. Tap <b>+ New</b> at the top right to add one.</div>`;
+    } else {
+      container.innerHTML = filtered.map(c => renderCard(c, currentTab === 'renew')).join('');
+    }
+  }
+
+  // ================= HOME TAB =================
+  const PRAYERS = [['Fajr','Fajr'],['Sunrise','Sunrise'],['Dhuhr','Dhuhr'],['Asr','Asr'],['Maghrib','Maghrib'],['Isha','Isha']];
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function todayDDMMYYYY() { const d = new Date(); return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear(); }
+  function toUrduDigits(s) { return String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+
+  function renderHome(container) {
+    document.getElementById('searchInput').style.display = 'none';
+    const active = clients.filter(c => (c.status === 'Active' || c.status === 'Renewed') && getDaysLeft(c.endDate) >= 0).length;
+    const renew = clients.filter(c => (c.status === 'Active' || c.status === 'Renewed') && getDaysLeft(c.endDate) <= 1).length;
+    const bal = clients.reduce((s, c) => s + Math.max(0, (c.rate || 0) - (c.paid || 0)), 0);
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    container.innerHTML = `
+      <div class="home-date"><b>${days[new Date().getDay()]}</b><span>${todayDDMMYYYY()}</span></div>
+      <div class="home-stats">
+        <div class="stat-chip"><strong>${active}</strong><span>Active</span></div>
+        <div class="stat-chip"><strong>${renew}</strong><span>Renew due</span></div>
+        <div class="stat-chip"><strong>${bal.toFixed(0)}</strong><span>Balance AED</span></div>
+      </div>
+      <div class="home-box" id="ayatBox"><h3>📖 Today's Ayat</h3><div class="ayat-msg">Loading…</div></div>
+      <div class="home-box" id="prayerBox"><h3>🕌 Prayer Times · Ajman <button class="btn-refresh" onclick="loadFromSheet(false)">⟳</button></h3><div class="ayat-msg">Loading…</div></div>`;
+    drawAyat();
+    drawPrayer();
+  }
+
+  // ---- Ayat: ONE ayah per day (Surah Yaseen, from verse 1, then the next verse every day), chosen by the Google Sheet script ----
+  function drawAyat() {
+    const box = document.getElementById('ayatBox');
+    if (!box) return;
+    const ay = homeData && homeData.ayat;
+    if (!ay || !ay.length) { box.innerHTML = '<h3>📖 Today\'s Ayat</h3><div class="ayat-msg">Today\'s ayat is not available yet. Tap ⟳ on the prayer box or Sync to refresh.</div>'; return; }
+    const a = ay[0];
+    box.innerHTML = '<h3>📖 Today\'s Ayat</h3>' +
+      `<div class="ayat-item"><div class="ayat-ar">${esc(a.ar)} \uFD3F${toUrduDigits(a.n)}\uFD3E</div><div class="ayat-ur">${esc(a.ur)}</div></div>` +
+      `<div class="ayat-ref">سورہ يٰس، 36 : ${toUrduDigits(a.n)} &nbsp;|&nbsp; عرفان القرآن</div>`;
+  }
+
+  // ---- Prayer times (Ajman): stored in Google Sheet, source Khaleej Times ----
+  function loadOffsetsToForm() {
+    const o = (homeData && homeData.offsets) || {};
+    PRAYERS.forEach(([k]) => { const el = document.getElementById('off_' + k); if (el) el.value = o[k] || ''; });
+  }
+  async function savePrayerOffsets() {
+    if (!isAdmin()) return;
+    const o = {};
+    PRAYERS.forEach(([k]) => { o[k] = parseInt(document.getElementById('off_' + k).value, 10) || 0; });
+    try {
+      await sheetCall('POST', null, { action: 'saveOffsets', offsets: o });
+      if (homeData) homeData.offsets = o;
+      document.getElementById('syncStatusMsg').innerText = '✅ Prayer time adjustment saved to Google Sheet.';
+      drawPrayer();
+    } catch (e) { document.getElementById('syncStatusMsg').innerText = '⚠️ Could not save. Check internet.'; }
+  }
+  function timesToDates(day, row) {
+    if (!row) return null;
+    const off = (homeData && homeData.offsets) || {};
+    const out = {};
+    let bad = false;
+    PRAYERS.forEach(([k]) => {
+      const p = String(row[k] || '').split(':').map(Number);
+      const d = new Date(day.getFullYear(), day.getMonth(), day.getDate(), p[0], p[1] + (off[k] || 0), 0);
+      if (isNaN(d.getTime())) bad = true;
+      out[k] = d;
+    });
+    return bad ? null : out;
+  }
+  function fmt12(d) {
+    let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+    return h + ':' + pad2(d.getMinutes()) + ' ' + ap;
+  }
+  function localISO(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function drawPrayer() {
+    const box = document.getElementById('prayerBox');
+    if (!box) return;
+    const now = new Date();
+    const head = '<h3>🕌 Prayer Times · Ajman <button class="btn-refresh" onclick="loadFromSheet(false)">⟳</button></h3>';
+    const pr = homeData && homeData.prayer;
+    // a new day started since the last load: fetch fresh data (at most once a minute)
+    if (homeData && homeData.date !== localISO(now) && Date.now() - lastTry > 60000) { loadFromSheet(false); }
+    const t = pr && timesToDates(now, pr.today);
+    if (!t) { box.innerHTML = head + '<div class="ayat-msg">Prayer times are not available yet. Tap ⟳ to refresh.</div>'; return; }
+    // The NEXT prayer is highlighted. When a prayer time has passed, the highlight moves to the next one automatically.
+    const order = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+    let nextKey = order.find(k => t[k] > now);
+    let nextTime = nextKey ? t[nextKey] : null;
+    let nextLabel = nextKey;
+    let tomorrowNext = false;
+    if (!nextKey) {
+      const tom = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      const tt = timesToDates(tom, pr.tomorrow);
+      nextKey = 'Fajr'; tomorrowNext = true; nextLabel = 'Fajr (tomorrow)'; nextTime = tt ? tt.Fajr : null;
+    }
+    let cd = '';
+    if (nextTime) {
+      const mins = Math.max(0, Math.round((nextTime - now) / 60000));
+      cd = (mins >= 60 ? Math.floor(mins / 60) + 'h ' : '') + (mins % 60) + 'm left';
+    }
+    const rows = PRAYERS.map(([k, label]) => {
+      const isNext = (k === nextKey);
+      const cls = isNext ? 'next' : (t[k] <= now ? 'done' : '');
+      const shown = (isNext && tomorrowNext && nextTime) ? nextTime : t[k];
+      const tag = isNext ? '<i class="prayer-tag">' + (tomorrowNext ? 'TOMORROW' : 'NEXT') + '</i>' : '';
+      return `<div class="prayer-row ${cls}"><span>${label}${tag}</span><span>${fmt12(shown)}</span></div>`;
+    }).join('');
+    box.innerHTML = head +
+      `<div class="prayer-next"><b>Next: ${nextLabel}${nextTime ? ' · ' + fmt12(nextTime) : ''}</b><div>${cd}</div></div>` +
+      rows +
+      `<div class="prayer-foot">Source: ${esc(pr.source || 'Khaleej Times')} (Ajman) · updated daily in Google Sheet</div>`;
+  }
+  setInterval(function () { if (currentTab === 'home' && loadState === 'ok') drawPrayer(); }, 15000);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && loggedInNow() && Date.now() - lastLoad > 20000) loadFromSheet(false);
+  });
+  setInterval(function () {
+    if (!document.hidden && loggedInNow() && Date.now() - lastLoad > 120000) loadFromSheet(false);
+  }, 30000);
+
+  render();
+  if (loggedInNow()) startSession();
+</script>
+</body>
+</html>
