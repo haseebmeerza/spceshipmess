@@ -1,5 +1,5 @@
 /* Spice Ship - UI update: visible bottom buttons, one-screen Home (no scroll),
-   smaller prettier ayah, full version footer, one-tap User / Admin login.
+   compact bold ayah, logo watermark on Home, auto meal prices, full version footer, one-tap User / Admin login.
    Loaded after the main script (injected by .github/workflows/pages.yml). */
 (function () {
   var css = [
@@ -18,25 +18,34 @@
     '.lg-switch{display:flex;gap:8px;margin-bottom:12px}',
     '.lg-switch button{flex:1;padding:10px 4px;border-radius:8px;border:2px solid #d1d5db;background:#f9fafb;font-weight:800;font-size:13px;color:#374151;cursor:pointer}',
     '.lg-switch button.on{background:#b91c1c;border-color:#b91c1c;color:#fff}',
+    /* logo: transparent, no white box, no circle */
+    '.login-logo,.header-logo{background:transparent!important;border:none!important;border-radius:0!important;object-fit:contain!important}',
+    '.login-logo{width:130px!important;height:130px!important;margin:-6px auto 4px!important}',
+    '.header-logo{width:44px!important;height:44px!important}',
+    /* Home watermark: the restaurant logo behind the whole Home screen */
+    '#homeWm{display:none;position:fixed;top:48px;left:0;right:0;bottom:0;z-index:0;pointer-events:none;background:url(logo.png) center center/min(86vw,520px) auto no-repeat;opacity:.2}',
+    'body.on-home #homeWm{display:block}',
     /* Home */
     'body.home-fit{overflow:hidden}',
-    '.hf-wrap{display:flex;flex-direction:column;gap:10px;overflow:hidden}',
-    '.hf-ayat{flex:1;min-height:0;overflow:hidden;margin:0!important;display:flex;flex-direction:column;background:linear-gradient(180deg,#fffdf4,#ffffff)!important;border:1.5px solid #e9d8a6!important;border-radius:14px!important;padding:10px 14px!important}',
-    '.hf-ayat h3{flex-shrink:0;justify-content:center!important;font-size:12px!important;color:#7f1d1d!important;margin-bottom:4px!important;letter-spacing:.3px}',
-    '.hf-ayat .hf-ayat-body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}',
-    '.hf-ayat .ayat-ar{font-size:calc(17px*var(--k,1));line-height:2;text-align:center;color:#14532d}',
-    '.hf-ayat .ayat-ur{font-size:calc(13px*var(--k,1));line-height:2.1;text-align:center;color:#4b5563;border-top:1px dashed #e5d9a8;margin-top:6px;padding-top:6px}',
-    '.hf-ayat .ayat-ref{flex-shrink:0;color:#a16207!important;font-size:10.5px!important;margin-top:4px!important}',
-    '.hf-next{flex-shrink:0;background:#fef2f2;border:2px solid #fecaca;border-radius:12px;padding:8px 10px;text-align:center}',
+    '.hf-wrap{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;overflow:hidden}',
+    '.hf-ayat{flex:0 0 auto;overflow:hidden;margin:0!important;display:flex;flex-direction:column;background:rgba(255,253,244,.88)!important;border:1.5px solid #e9d8a6!important;border-radius:14px!important;padding:8px 12px!important}',
+    '.hf-ayat h3{flex-shrink:0;justify-content:center!important;font-size:12px!important;color:#7f1d1d!important;margin-bottom:2px!important;letter-spacing:.3px}',
+    '.hf-ayat .hf-ayat-body{flex:0 0 auto;display:flex;flex-direction:column;justify-content:center}',
+    '.hf-ayat .ayat-ar{font-size:calc(24px*var(--k,1));font-weight:700;line-height:1.75;text-align:center;color:#0f3d22}',
+    '.hf-ayat .ayat-ur{font-size:calc(13px*var(--k,1));line-height:1.9;text-align:center;color:#4b5563;border-top:1px dashed #e5d9a8;margin-top:2px;padding-top:3px}',
+    '.hf-ayat .ayat-ref{flex-shrink:0;color:#a16207!important;font-size:10.5px!important;margin-top:2px!important}',
+    '.hf-next{flex-shrink:0;background:rgba(254,242,242,.9);border:2px solid #fecaca;border-radius:12px;padding:8px 10px;text-align:center}',
     '.hf-label{font-size:11px;color:#6b7280;font-weight:700}',
     '.hf-name{font-size:19px;font-weight:800;color:#b91c1c;margin-top:2px}',
     '.hf-time{font-size:28px;font-weight:800;color:#1f2937;line-height:1.15}',
     '.hf-cd{font-size:13px;color:#6b7280;font-weight:600}',
     '.hf-actions{flex-shrink:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}',
-    '.hf-btn{border:none;border-radius:12px;padding:16px 6px;font-size:15px;font-weight:800;color:#fff;cursor:pointer}',
+    '.hf-btn{border:none;border-radius:12px;padding:20px 6px;font-size:16px;font-weight:800;color:#fff;cursor:pointer}',
     '.hf-add{background:#15803d}.hf-out{background:#b91c1c}'
   ].join('\n');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  var wm = document.createElement('div'); wm.id = 'homeWm'; document.body.appendChild(wm);
 
   /* ---------- footer: FULL real version (read from the installed APK) ---------- */
   function setFooter(ver) {
@@ -91,15 +100,19 @@
     var bw = document.querySelector('.bottom-wrapper');
     w.style.height = Math.max(240, window.innerHeight - 54 - (bw ? bw.offsetHeight : 90) - 22) + 'px';
   }
+  /* the ayah box is only as tall as its text; shrink the text only if it would push the buttons off screen */
   function fitAyat() {
     var box = document.getElementById('ayatBox'); if (!box) return;
+    var wrap = box.parentNode, nx = document.getElementById('prayerBox'), ac = wrap.querySelector('.hf-actions');
+    var room = wrap.clientHeight - (nx ? nx.offsetHeight : 0) - (ac ? ac.offsetHeight : 0) - 20;
     var k = 1; box.style.setProperty('--k', k);
-    while (box.scrollHeight > box.clientHeight + 1 && k > 0.55) { k -= 0.05; box.style.setProperty('--k', k.toFixed(2)); }
+    while (box.offsetHeight > room && k > 0.55) { k -= 0.05; box.style.setProperty('--k', k.toFixed(2)); }
   }
 
   var origRender = window.render;
   window.render = function () {
     document.body.classList.toggle('home-fit', currentTab === 'home' && loadState === 'ok');
+    document.body.classList.toggle('on-home', currentTab === 'home');
     origRender();
     fixPad();
   };
@@ -157,6 +170,29 @@
       '<div class="hf-time">' + (when ? fmt12(when) : '--') + '</div>' +
       '<div class="hf-cd">' + cd + '</div>';
   };
+
+  /* ---------- meal prices: filled when the meal plan / service type is chosen, still editable ---------- */
+  var PRICES = {
+    'Table Service': { '1 Time': 160, '2 Times': 280 },
+    'Delivery':      { '1 Time': 180, '2 Times': 340 }
+  };
+  function autoPrice() {
+    var s = document.getElementById('serviceType'), m = document.getElementById('mealTime'), r = document.getElementById('rate');
+    if (!s || !m || !r) return;
+    var p = (PRICES[s.value] || {})[m.value];
+    if (p !== undefined) r.value = p;
+  }
+  ['mealTime', 'serviceType'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', autoPrice);
+  });
+  var origOpenModal = window.openModal;
+  if (typeof origOpenModal === 'function') {
+    window.openModal = function (id) {
+      origOpenModal.apply(this, arguments);
+      if (!id) autoPrice();          /* new client only: an existing client keeps its saved price */
+    };
+  }
 
   buildLoginSwitch(); fixFooter(); fixPad();
   window.addEventListener('resize', function () { fixPad(); sizeHome(); fitAyat(); });
