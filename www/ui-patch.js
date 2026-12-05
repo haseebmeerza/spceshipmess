@@ -30,7 +30,7 @@
     '.btn-sync{background:rgba(0,0,0,.28)!important;color:#fff!important;font-weight:700!important;border-color:rgba(255,255,255,.55)!important}',
     /* footer */
     'footer{background:transparent!important;color:#6b7280!important;padding:7px 4px 1px!important;line-height:1.35!important}',
-    'footer span,.login-footer span{white-space:normal!important;text-align:left;font-size:10.5px!important;line-height:1.4}',
+    'footer span,.login-footer span{white-space:normal!important;text-align:left;font-size:10px!important;line-height:1.4}',
     'footer span{color:#6b7280}',
     'footer a{color:#1d4ed8!important}',
     '.login-footer{left:0;right:0;justify-content:center!important;padding:0 12px}',
@@ -81,6 +81,8 @@
     '.tl-t{font-size:10px;font-weight:600;color:#6b7280;white-space:nowrap}',
     '.tl-i.done .tl-n{color:#6b7280}',
     '.tl-i.next .tl-n,.tl-i.next .tl-t{color:#1f6b45;font-weight:800}',
+    '.hf-update{flex-shrink:0;border:none;border-radius:12px;padding:9px 12px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;font-size:13px;font-weight:800;text-align:center;cursor:pointer;box-shadow:0 4px 10px rgba(217,119,6,.35)}',
+    '.v-up{color:#d97706;font-weight:800}',
     '.hf-actions{flex-shrink:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}',
     '.hf-btn{border:none;border-radius:999px;height:54px;font-size:16px;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 14px rgba(0,0,0,.22)}',
     '.hf-add{background:linear-gradient(135deg,#1f6b45,#134e32)}',
@@ -150,20 +152,77 @@
     img.src = 'logo.png';
   }
 
-  /* ---------- footer: FULL real version (read from the installed APK) ---------- */
-  function setFooter(ver) {
+  /* ---------- versions: installed APK vs latest GitHub release, shown in footer + update notice on Home ---------- */
+  var REPO = 'haseebmeerza/spceshipmess';
+  var installed = null;   /* {version, build} - the APK installed on this phone (only inside the Android app) */
+  var latest = null;      /* {tag, url} - newest APK release on GitHub */
+  var webDate = null;     /* ISO date of the last change to the live web files */
+  var shownUpd = false;
+  function vParts(v) { return String(v || '').replace(/^v/i, '').split('.').map(function (n) { return parseInt(n, 10) || 0; }); }
+  function vCmp(a, b) {
+    var x = vParts(a), y = vParts(b), n = Math.max(x.length, y.length), i, d;
+    for (i = 0; i < n; i++) { d = (x[i] || 0) - (y[i] || 0); if (d) return d < 0 ? -1 : 1; }
+    return 0;
+  }
+  function updateAvailable() { return !!(installed && latest && vCmp(installed.version, latest.tag) < 0); }
+  function stamp(iso) {
+    var d = new Date(iso); if (isNaN(d.getTime())) return '';
+    return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function verLine() {
+    if (installed) {
+      if (updateAvailable()) return 'App v' + installed.version + ' <span class="v-up">\u2192 v' + latest.tag + ' available</span>';
+      return 'App v' + installed.version + (latest ? ' \u2713 latest' : '');
+    }
+    return latest ? 'Web v' + latest.tag : 'Web app';
+  }
+  function setFooter() {
+    var upd = webDate ? 'Updated ' + stamp(webDate) + ' \u00B7 ' : '';
     document.querySelectorAll('footer > span, .login-footer > span').forEach(function (s) {
-      s.innerHTML = 'Spice Ship Mess Control &nbsp;|&nbsp; App v' + ver +
-        '<br>Dev: Haseeb Mirza &nbsp;<a href="tel:+971507256801">+971507256801</a>';
+      s.innerHTML = 'Spice Ship Mess Control \u00B7 ' + verLine() +
+        '<br>' + upd + 'Dev: Haseeb Mirza <a href="tel:+971507256801">+971507256801</a>';
+    });
+  }
+  function versionUI() {
+    setFooter();
+    var u = updateAvailable();
+    if (u !== shownUpd) {
+      shownUpd = u;
+      if (typeof currentTab !== 'undefined' && currentTab === 'home' && typeof loadState !== 'undefined' && loadState === 'ok') window.render();
+    }
+  }
+  window.openUpdate = function () { if (latest && latest.url) window.open(latest.url, '_blank'); };
+  function loadVersionInfo() {
+    var KEY = 'spice_ver_cache', c = null;
+    try { c = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (c) { latest = c.latest || latest; webDate = c.webDate || webDate; versionUI(); }
+    if (c && Date.now() - c.t < 10 * 60 * 1000) return;
+    function j(u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+    Promise.all([
+      j('https://api.github.com/repos/' + REPO + '/releases/latest'),
+      j('https://api.github.com/repos/' + REPO + '/commits?path=www&per_page=1')
+    ]).then(function (r) {
+      var rel = r[0], cm = r[1];
+      if (rel && rel.tag_name) {
+        var apk = (rel.assets || []).filter(function (x) { return /\.apk$/i.test(x.name); })[0];
+        latest = { tag: String(rel.tag_name).replace(/^v/i, ''), url: apk ? apk.browser_download_url : rel.html_url };
+      }
+      if (cm && cm[0] && cm[0].commit && cm[0].commit.committer) webDate = cm[0].commit.committer.date;
+      try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), latest: latest, webDate: webDate })); } catch (e) {}
+      versionUI();
     });
   }
   function fixFooter() {
-    setFooter((typeof APP_VERSION !== 'undefined') ? APP_VERSION : '1.0');
+    setFooter();
     try {
       var cap = window.Capacitor, A = cap && cap.Plugins && cap.Plugins.App;
-      if (A && A.getInfo) A.getInfo().then(function (i) { if (i && i.version) setFooter(i.version); }).catch(function () {});
+      if (A && A.getInfo) {
+        A.getInfo().then(function (i) { if (i && i.version) { installed = { version: String(i.version), build: i.build }; versionUI(); } }).catch(function () {});
+      }
     } catch (e) {}
+    loadVersionInfo();
   }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) loadVersionInfo(); });
 
   /* ---------- login: User = spiceship / spiceship (saved), Admin = name filled, password typed ---------- */
   function savedMode() { try { return localStorage.getItem('spice_login_mode') === 'admin' ? 'admin' : 'user'; } catch (e) { return 'user'; } }
@@ -260,6 +319,7 @@
           '<div class="hd-c">' + (hj ? '<b>' + hj.top + '</b><small>' + hj.sub + '</small>' : '') + '</div>' +
           '<div class="hd-r">' + IC_PIN + '<div><b>Ajman,</b><small>UAE</small></div></div>' +
         '</div>' +
+        (updateAvailable() ? '<button class="hf-update" onclick="openUpdate()">\u2B06 New app v' + latest.tag + ' available \u2013 tap to update</button>' : '') +
         '<div class="home-box hf-ayat" id="ayatBox"></div>' +
         '<div class="hf-next" id="prayerBox"></div>' +
         '<div class="hf-actions">' +
