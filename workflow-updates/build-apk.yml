@@ -1,0 +1,78 @@
+name: Build Android APK
+
+# The app loads the live web page, so web-only changes do not need a new APK.
+on:
+  push:
+    branches: [ main, master ]
+    paths-ignore:
+      - 'www/**'
+      - 'apps-script/**'
+      - 'README.md'
+      - 'NEW-CLIENT.md'
+      - 'workflow-updates/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # needed to publish the APK as a GitHub Release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Apply brand (app name, id, icon, colours, Google Sheet link)
+        run: |
+          pip install pillow
+          python3 scripts/apply-brand.py
+          echo "apk=$(jq -r .apk_name brand.json)" >> "$GITHUB_OUTPUT"
+          echo "title=$(jq -r '.name + " " + .module' brand.json)" >> "$GITHUB_OUTPUT"
+        id: brand
+        env:
+          SHEET_URL: ${{ secrets.SHEET_URL }}
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Prepare icons, permissions, signing
+        run: python3 scripts/prepare-android.py
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+
+      - name: Sync web assets
+        run: npx cap sync android
+
+      - name: Build signed release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Rename APK
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/${{ steps.brand.outputs.apk }}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.brand.outputs.apk }}-APK
+          path: dist/${{ steps.brand.outputs.apk }}.apk
+
+      - name: Publish as GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: ${{ steps.brand.outputs.title }} Control v1.0.${{ github.run_number }}
+          files: dist/${{ steps.brand.outputs.apk }}.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
